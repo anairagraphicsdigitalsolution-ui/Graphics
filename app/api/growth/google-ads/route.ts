@@ -3,9 +3,33 @@ import { apiJson, growthContext, requireGrowthFeature, requireGrowthRole } from 
 import { consumeGrowthQuota } from '@/lib/growth-quota';
 import { googleAdsRequest, normalizeCustomerId, refreshGoogleAdsAccessToken, saveWorkspaceGoogleAdsCredentials } from '@/lib/growth-google-ads';
 export const runtime = 'nodejs';
+type JsonRecord = Record<string, unknown>;
+type GoogleAdsConfig = {
+  customerId: string;
+  apiVersion: string;
+  workspace?: { settings?: { accessible_customer_ids?: unknown } };
+};
+type GoogleAdsSearchBatch = { results?: JsonRecord[] };
+type GoogleAdsConversion = {
+  conversionAction: string;
+  conversionDateTime: string;
+  conversionValue: number;
+  currencyCode: string;
+  orderId: string;
+  consent: { adUserData: 'GRANTED' };
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+};
+type GoogleAdsUploadState = { status: string; response?: unknown; error?: string; note?: string };
 const clean = (v: unknown, max = 180) => typeof v === 'string' ? v.trim().slice(0, max) : '';
-const textLines = (v: unknown, max: number) => Array.isArray(v) ? v.map(x => clean(x, max)).filter(Boolean) : [];
-const isAccessibleCustomer = (cfg:any,id:string) => { const list=Array.isArray(cfg.workspace?.settings?.accessible_customer_ids)?cfg.workspace.settings.accessible_customer_ids.map((x:any)=>normalizeCustomerId(x)):[]; return list.length ? list.includes(id) : id===cfg.customerId; };
+const asRecord = (value: unknown): JsonRecord | null => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as JsonRecord : null;
+const textLines = (v: unknown, max: number) => Array.isArray(v) ? v.map((x: unknown) => clean(x, max)).filter(Boolean) : [];
+const isAccessibleCustomer = (cfg: GoogleAdsConfig, id: string) => {
+  const rawIds = cfg.workspace?.settings?.accessible_customer_ids;
+  const list = Array.isArray(rawIds) ? rawIds.map((x: unknown) => normalizeCustomerId(x)).filter(Boolean) : [];
+  return list.length ? list.includes(id) : id === cfg.customerId;
+};
 
 export async function GET(req: NextRequest) {
   const c = await growthContext(req); if ('response' in c) return c.response;
@@ -20,7 +44,7 @@ export async function GET(req: NextRequest) {
     if (!isAccessibleCustomer(cfg,customerId)) return apiJson({ error: 'This customer ID was not returned by the connected Google Ads OAuth account.' }, 403);
     const query = `SELECT customer.id, customer.descriptive_name, campaign.id, campaign.name, campaign.status, campaign.advertising_channel_type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.ctr FROM campaign WHERE segments.date DURING LAST_30_DAYS ORDER BY metrics.cost_micros DESC LIMIT 100`;
     const report = await googleAdsRequest(cfg, `customers/${customerId}/googleAds:searchStream`, { query });
-    const rows = Array.isArray(report) ? report.flatMap((batch: any) => batch.results || []) : (report.results || []);
+    const rows = Array.isArray(report) ? report.flatMap((batch: GoogleAdsSearchBatch) => batch.results || []) : ((report as GoogleAdsSearchBatch).results || []);
     return apiJson({ connected: true, customerId, customerIds: integration?.settings?.accessible_customer_ids || [], campaigns: rows, apiVersion: cfg.apiVersion });
   } catch (error) { return apiJson({ connected: false, error: error instanceof Error ? error.message : 'Google Ads request failed.' }, 409); }
 }
@@ -28,7 +52,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const c = await growthContext(req); if ('response' in c) return c.response;
   try {
-    const b = await req.json(); const org = String(b.organizationId || ''); const action = String(b.action || 'create_search_campaign');
+    const parsedBody: unknown = await req.json(); const b = asRecord(parsedBody); if (!b) return apiJson({ error: 'Request body must be a JSON object.' }, 400); const org = clean(b.organizationId, 80); const action = clean(b.action, 80) || 'create_search_campaign';
     if (!await requireGrowthRole(c.db, c.userId, org, ['owner','manager'])) return apiJson({ error: 'Workspace owner or manager permission required.' }, 403);
     if (!await requireGrowthFeature(c.db, c.userId, org, 'ads')) return apiJson({ error: 'Google Ads is not included in this workspace plan.' }, 402);
     const cfg = await refreshGoogleAdsAccessToken(c.db, org);
@@ -48,7 +72,7 @@ export async function POST(req: NextRequest) {
       const quota = await consumeGrowthQuota(c.db, org, 'workflow_runs', 1, `google-ads-create:${org}:${String(b.idempotencyKey || crypto.randomUUID())}`, { provider: 'google_ads', operation: 'create_search_campaign' });
       if (!quota.allowed) return apiJson({ error: quota.reason === 'quota_exceeded' ? 'Your workflow run quota has been reached.' : 'Usage metering unavailable; campaign creation blocked.' }, 429);
       const customer = `customers/${customerId}`; const budgetTemp = `${customer}/campaignBudgets/-1`; const campaignTemp = `${customer}/campaigns/-2`; const adGroupTemp = `${customer}/adGroups/-3`;
-      const ops: any[] = [
+      const ops: JsonRecord[] = [
         { campaignBudgetOperation: { create: { resourceName: budgetTemp, name: `${name} Budget`, amountMicros: String(Math.round(dailyBudget * 1000000)), deliveryMethod: 'STANDARD', explicitlyShared: false } } },
         { campaignOperation: { create: { resourceName: campaignTemp, name, advertisingChannelType: 'SEARCH', status: 'PAUSED', campaignBudget: budgetTemp, manualCpc: {}, networkSettings: { targetGoogleSearch: true, targetSearchNetwork: true, targetContentNetwork: false, targetPartnerSearchNetwork: false }, containsEuPoliticalAdvertising: 'DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING' } } },
         { adGroupOperation: { create: { resourceName: adGroupTemp, name: `${name} Ad Group`, campaign: campaignTemp, status: 'ENABLED', type: 'SEARCH_STANDARD' } } },
@@ -81,7 +105,7 @@ export async function POST(req: NextRequest) {
       const customerId = normalizeCustomerId(b.customerId || cfg.customerId);
       if (!customerId) return apiJson({ error: 'Select the Google Ads conversion customer first.' }, 400);
       const occurred = new Date(event.occurred_at); const conversionDateTime = `${occurred.toISOString().slice(0,19).replace('T',' ')}+00:00`;
-      const conversion: any = { conversionAction: `customers/${customerId}/conversionActions/${event.conversion_action_id}`, conversionDateTime, conversionValue: Number(event.revenue), currencyCode: event.currency, orderId: String(event.event_id).slice(0,64), consent: { adUserData: 'GRANTED' } };
+      const conversion: GoogleAdsConversion = { conversionAction: `customers/${customerId}/conversionActions/${event.conversion_action_id}`, conversionDateTime, conversionValue: Number(event.revenue), currencyCode: event.currency, orderId: String(event.event_id).slice(0,64), consent: { adUserData: 'GRANTED' } };
       if (event.gclid) conversion.gclid = event.gclid; else if (event.gbraid) conversion.gbraid = event.gbraid; else conversion.wbraid = event.wbraid;
       const uploaded = await googleAdsRequest(cfg, `customers/${customerId}:uploadClickConversions`, { conversions: [conversion], partialFailure: true, validateOnly: false });
       if (uploaded.partialFailureError) return apiJson({ error: uploaded.partialFailureError.message || 'Google Ads rejected the conversion.', details: uploaded.partialFailureError }, 502);
@@ -91,19 +115,21 @@ export async function POST(req: NextRequest) {
     if (action === 'record_conversion') {
       const eventKey = clean(b.eventId, 160); const leadId = clean(b.leadId, 80); const revenue = Number(b.revenue || 0); const currency = clean(b.currency || 'INR', 3).toUpperCase();
       if (!eventKey || (leadId && !/^[0-9a-f-]{36}$/i.test(leadId)) || !Number.isFinite(revenue) || revenue < 0 || !['INR','USD','GBP','EUR','AUD','CAD'].includes(currency)) return apiJson({ error: 'Unique eventId, non-negative revenue and supported currency are required.' }, 400);
-      const payload = { organization_id: org, event_id: eventKey, conversion_action_id: clean(b.conversionActionId, 40) || null, lead_id: leadId || null, source: clean(b.source || 'google_ads', 40), campaign_id: clean(b.campaignId, 80) || null, gclid: clean(b.gclid, 500) || null, gbraid: clean(b.gbraid, 500) || null, wbraid: clean(b.wbraid, 500) || null, revenue, currency, event_name: clean(b.eventName || 'purchase', 80), occurred_at: b.occurredAt ? new Date(b.occurredAt).toISOString() : new Date().toISOString(), consent_status: b.consentStatus === 'granted' ? 'granted' : 'unknown', metadata: typeof b.metadata === 'object' && b.metadata ? b.metadata : {} };
+      const occurredAtInput = clean(b.occurredAt, 80); const occurredAtDate = occurredAtInput ? new Date(occurredAtInput) : new Date();
+      if (Number.isNaN(occurredAtDate.getTime())) return apiJson({ error: 'occurredAt must be a valid date/time.' }, 400);
+      const payload = { organization_id: org, event_id: eventKey, conversion_action_id: clean(b.conversionActionId, 40) || null, lead_id: leadId || null, source: clean(b.source || 'google_ads', 40), campaign_id: clean(b.campaignId, 80) || null, gclid: clean(b.gclid, 500) || null, gbraid: clean(b.gbraid, 500) || null, wbraid: clean(b.wbraid, 500) || null, revenue, currency, event_name: clean(b.eventName || 'purchase', 80), occurred_at: occurredAtDate.toISOString(), consent_status: b.consentStatus === 'granted' ? 'granted' : 'unknown', metadata: typeof b.metadata === 'object' && b.metadata ? b.metadata : {} };
       const { data, error } = await c.db.from('growth_attribution_events').upsert(payload, { onConflict: 'organization_id,event_id', ignoreDuplicates: true }).select('id').maybeSingle();
       if (error) return apiJson({ error: 'Attribution event could not be saved. Apply the attribution migration.' }, 500);
       if (!data) return apiJson({ success: true, duplicate: true, eventId: eventKey, note: 'This event ID was already recorded; no duplicate conversion was uploaded.' });
       const conversionCustomerId = normalizeCustomerId(b.customerId || cfg.customerId);
       const conversionActionId = clean(b.conversionActionId, 40);
       const clickId = clean(b.gclid || b.gbraid || b.wbraid, 500);
-      let upload: any = { status: 'not_requested' };
+      let upload: GoogleAdsUploadState = { status: 'not_requested' };
       if (conversionActionId && clickId && conversionCustomerId && payload.consent_status === 'granted') {
         if (!/^\d+$/.test(conversionActionId)) return apiJson({ success: true, eventId: eventKey, uploadStatus: 'not_requested', warning: 'Conversion action ID must contain digits only.' });
         const occurred = new Date(payload.occurred_at);
         const conversionDateTime = `${occurred.toISOString().slice(0,19).replace('T',' ')}+00:00`;
-        const conversion: any = { conversionAction: `customers/${conversionCustomerId}/conversionActions/${conversionActionId}`, conversionDateTime, conversionValue: revenue, currencyCode: currency, orderId: eventKey.slice(0,64), consent: { adUserData: 'GRANTED' } };
+        const conversion: GoogleAdsConversion = { conversionAction: `customers/${conversionCustomerId}/conversionActions/${conversionActionId}`, conversionDateTime, conversionValue: revenue, currencyCode: currency, orderId: eventKey.slice(0,64), consent: { adUserData: 'GRANTED' } };
         if (b.gclid) conversion.gclid = clean(b.gclid, 500); else if (b.gbraid) conversion.gbraid = clean(b.gbraid, 500); else conversion.wbraid = clean(b.wbraid, 500);
         await c.db.from('growth_attribution_events').update({ google_ads_upload_status: 'pending' }).eq('id', data.id);
         try {

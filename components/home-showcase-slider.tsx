@@ -10,10 +10,9 @@ export default function HomeShowcaseSlider({settings}:{settings:any}){
  const changeTo=(next:number,dir:"next"|"prev"="next")=>{setDirection(dir);setActive(next);};
  useEffect(()=>{if(slides.length<2||settings.home_showcase_autoplay===false)return;const timer=window.setInterval(()=>{setDirection("next");setActive(v=>(v+1)%slides.length);},Math.max(2500,Number(settings.home_showcase_interval||5000)));return()=>window.clearInterval(timer)},[slides.length,settings.home_showcase_autoplay,settings.home_showcase_interval]);
  if(!slides.length)return null;
- const slide=slides[active]||slides[0];
  return <section className="home-showcase-slider" aria-label="Featured work and creative showcase">
   <div className="home-showcase-heading container"><span>ANAIRA SHOWCASE</span><h2>{settings.home_showcase_heading||"Ideas brought to life."}</h2><p>{settings.home_showcase_intro||"A closer look at the creative, digital and technology work we bring together."}</p></div>
-  <div className={`home-showcase-frame transition-${transition} direction-${direction}`} style={{"--showcase-transition-ms":`${Math.max(300,Math.min(2000,Number(settings.home_showcase_transition_speed||900)))}ms`} as any}>
+  <div className={`home-showcase-frame transition-${transition} direction-${direction}`} style={{"--showcase-transition-ms":`${Math.max(300,Math.min(2000,Number(settings.home_showcase_transition_speed||900)))}ms`} as React.CSSProperties}>
    {slides.map((s,i)=><div key={`${s.url}-${i}`} className={`home-showcase-slide ${i===active?"is-active":""}`} aria-hidden={i!==active}>
     <img src={s.url} alt={s.alt||s.title||`Anaira showcase ${i+1}`} />
     <div className="home-showcase-shade" style={{opacity:Number(settings.home_showcase_overlay??42)/100,background:`linear-gradient(90deg,${settings.home_showcase_overlay_color||"#061b13"} 0%,transparent 78%)`}}/>

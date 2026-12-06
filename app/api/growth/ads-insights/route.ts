@@ -4,10 +4,54 @@ import { decryptSecret } from '@/lib/growth-crypto';
 
 export const runtime = 'nodejs';
 
-async function graphJson(url: URL) {
+type UnknownRecord = Record<string, unknown>;
+type MetaCredentialPayload = { access_token?: string };
+type MetaInsightRow = UnknownRecord;
+type FinancialEntry = {
+  organization_id: string;
+  entry_type: 'spend';
+  amount: number;
+  currency: string;
+  channel: 'meta_ads';
+  campaign_id: string;
+  campaign_name: string;
+  source: 'meta_ads';
+  external_ref: string;
+  entry_date: string;
+  status: 'posted' | 'void';
+  notes: string;
+  metadata: UnknownRecord;
+};
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stringValue(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
+function numberValue(value: unknown): number {
+  const parsed = typeof value === 'number' ? value : Number(value ?? 0);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function parseCredentials(value: unknown): MetaCredentialPayload | null {
+  if (typeof value !== 'string' || !value) return null;
+  const parsed: unknown = decryptSecret(value);
+  if (!isRecord(parsed)) return null;
+  const accessToken = stringValue(parsed.access_token);
+  return accessToken ? { access_token: accessToken } : null;
+}
+
+async function graphJson(url: URL): Promise<UnknownRecord> {
   const response = await fetch(url, { cache: 'no-store' });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body?.error?.error_user_msg || body?.error?.message || `Meta Ads API returned ${response.status}.`);
+  const parsed: unknown = await response.json().catch(() => ({}));
+  const body = isRecord(parsed) ? parsed : {};
+  const error = isRecord(body.error) ? body.error : {};
+  if (!response.ok) {
+    throw new Error(stringValue(error.error_user_msg) || stringValue(error.message) || `Meta Ads API returned ${response.status}.`);
+  }
   return body;
 }
 
@@ -26,11 +70,13 @@ export async function POST(req: NextRequest) {
   const context = await growthContext(req);
   if ('response' in context) return context.response;
   try {
-    const body = await req.json();
-    const organizationId = String(body.organizationId || '');
-    const accountId = String(body.socialAccountId || '');
-    const adAccountId = String(body.adAccountId || '').trim();
-    const days = Math.max(1, Math.min(30, Number(body.days) || 7));
+    const parsedBody: unknown = await req.json();
+    if (!isRecord(parsedBody)) return apiJson({ error: 'Invalid request body.' }, 400);
+    const organizationId = stringValue(parsedBody.organizationId);
+    const accountId = stringValue(parsedBody.socialAccountId);
+    const adAccountId = stringValue(parsedBody.adAccountId).trim();
+    const requestedDays = numberValue(parsedBody.days) || 7;
+    const days = Math.max(1, Math.min(30, Math.trunc(requestedDays)));
     if (!/^act_?\d{5,30}$/.test(adAccountId)) return apiJson({ error: 'Enter a valid Meta Ad Account ID, for example act_1234567890.' }, 400);
     if (!await requireGrowthRole(context.db, context.userId, organizationId, ['owner', 'manager'])) return apiJson({ error: 'Workspace manager permission required.' }, 403);
  if(!await requireGrowthFeature(context.db,context.userId,organizationId,'ads'))return apiJson({error:'This module is not included in your workspace plan.'},402);
@@ -38,7 +84,7 @@ export async function POST(req: NextRequest) {
     if (!version) return apiJson({ error: 'META_GRAPH_API_VERSION is not configured.' }, 503);
     const { data: account, error: accountError } = await context.db.from('growth_social_accounts').select('id,platform,connection_status,encrypted_credentials,account_name').eq('id', accountId).eq('organization_id', organizationId).maybeSingle();
     if (accountError || !account || account.platform !== 'facebook' || account.connection_status !== 'connected') return apiJson({ error: 'Choose a connected Facebook Page account. Its token must have ads_read access.' }, 409);
-    const credentials = decryptSecret(account.encrypted_credentials);
+    const credentials = parseCredentials(account.encrypted_credentials);
     if (!credentials?.access_token) return apiJson({ error: 'The connected Facebook account has no usable access token.' }, 409);
     const end = new Date();
     const start = new Date(Date.now() - (days - 1) * 86400000);
@@ -51,7 +97,7 @@ export async function POST(req: NextRequest) {
     url.searchParams.set('limit', '500');
     url.searchParams.set('access_token', credentials.access_token);
     const response = await graphJson(url);
-    const rows = Array.isArray(response.data) ? response.data : [];
+    const rows: MetaInsightRow[] = Array.isArray(response.data) ? response.data.filter(isRecord) : [];
     const record = {
       organization_id: organizationId,
       platform: 'meta',
@@ -72,29 +118,36 @@ export async function POST(req: NextRequest) {
       accountUrl.searchParams.set('fields', 'currency,name');
       accountUrl.searchParams.set('access_token', credentials.access_token);
       const accountInfo = await graphJson(accountUrl);
-      const currency = String(accountInfo.currency || '').toUpperCase();
+      const currency = stringValue(accountInfo.currency).toUpperCase();
       if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Meta Ad Account did not return a valid billing currency.');
-      const financialRows = rows.map((row: any) => ({
-        organization_id: organizationId, entry_type: 'spend', amount: Number(row.spend || 0), currency,
-        channel: 'meta_ads', campaign_id: String(row.campaign_id || ''), campaign_name: String(row.campaign_name || ''),
-        source: 'meta_ads', external_ref: `meta:${adAccountId}:${String(row.campaign_id || 'unknown')}:${String(row.date_start || '')}`,
-        entry_date: String(row.date_start || ''), status: Number(row.spend || 0) > 0 ? 'posted' : 'void',
-        notes: `Synced from Meta Ads account ${adAccountId}.`, metadata: { ad_account_id: adAccountId, account_name: accountInfo.name || null, period_end: row.date_stop || null, impressions: Number(row.impressions || 0), clicks: Number(row.clicks || 0) }
-      })).filter((row: any) => /^\d{4}-\d{2}-\d{2}$/.test(row.entry_date) && row.external_ref.length > 20);
-      const refs = financialRows.map((row: any) => row.external_ref);
+      const financialRows: FinancialEntry[] = rows.map((row): FinancialEntry => {
+        const amount = numberValue(row.spend);
+        const campaignId = stringValue(row.campaign_id);
+        const campaignName = stringValue(row.campaign_name);
+        const entryDate = stringValue(row.date_start);
+        return {
+          organization_id: organizationId, entry_type: 'spend', amount, currency,
+          channel: 'meta_ads', campaign_id: campaignId, campaign_name: campaignName,
+          source: 'meta_ads', external_ref: `meta:${adAccountId}:${campaignId || 'unknown'}:${entryDate}`,
+          entry_date: entryDate, status: amount > 0 ? 'posted' : 'void',
+          notes: `Synced from Meta Ads account ${adAccountId}.`,
+          metadata: { ad_account_id: adAccountId, account_name: stringValue(accountInfo.name) || null, period_end: stringValue(row.date_stop) || null, impressions: numberValue(row.impressions), clicks: numberValue(row.clicks) }
+        };
+      }).filter((row) => /^\d{4}-\d{2}-\d{2}$/.test(row.entry_date) && row.external_ref.length > 20);
+      const refs = financialRows.map((row) => row.external_ref);
       const { data: existingRows, error: existingError } = refs.length
         ? await context.db.from('growth_marketing_financial_entries').select('id,external_ref').eq('organization_id', organizationId).eq('source', 'meta_ads').eq('entry_type', 'spend').in('external_ref', refs)
         : { data: [], error: null };
       if (existingError) throw new Error('Could not inspect existing Meta spend ledger rows.');
-      const existingByRef = new Map((existingRows || []).map((row: any) => [row.external_ref, row.id]));
-      const inserts: any[] = [];
+      const existingByRef = new Map<string, string>((existingRows || []).map((row) => [row.external_ref, row.id]));
+      const inserts: FinancialEntry[] = [];
       for (const row of financialRows) {
         if (existingByRef.has(row.external_ref)) {
-          const updatePayload: Record<string, unknown> = { currency: row.currency, channel: row.channel, campaign_id: row.campaign_id || null, campaign_name: row.campaign_name || null, entry_date: row.entry_date, status: Number(row.amount || 0) > 0 ? 'posted' : 'void', notes: row.notes, metadata: row.metadata, updated_at: new Date().toISOString() };
-          if (Number(row.amount || 0) > 0) updatePayload.amount = Number(row.amount);
+          const updatePayload: UnknownRecord = { currency: row.currency, channel: row.channel, campaign_id: row.campaign_id || null, campaign_name: row.campaign_name || null, entry_date: row.entry_date, status: row.amount > 0 ? 'posted' : 'void', notes: row.notes, metadata: row.metadata, updated_at: new Date().toISOString() };
+          if (row.amount > 0) updatePayload.amount = row.amount;
           const { error: updateError } = await context.db.from('growth_marketing_financial_entries').update(updatePayload).eq('id', existingByRef.get(row.external_ref)).eq('organization_id', organizationId);
           if (updateError) throw new Error('Could not refresh an existing Meta spend ledger row.');
-        } else if (Number(row.amount || 0) > 0) inserts.push(row);
+        } else if (row.amount > 0) inserts.push(row);
       }
       if (inserts.length) { const { error: insertError } = await context.db.from('growth_marketing_financial_entries').insert(inserts); if (insertError) throw new Error('Could not write new Meta spend ledger rows.'); }
       financialLedgerSynced = true;

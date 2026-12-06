@@ -4,6 +4,37 @@ import { evaluateGrowthSendPolicy, evaluateLeadChannelSuppression } from '@/lib/
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+
+type ActionResult = { task_id?: string; job_id?: string } | null;
+type CommandAction = {
+  id: string;
+  action_type: string;
+  title: string;
+  description: string | null;
+  due_at: string | null;
+  status: string;
+  created_by: string;
+  reviewed_by: string | null;
+  result: ActionResult;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string | null;
+};
+type TaskOutcome = { id: string; status: string; completed_at: string | null; updated_at: string | null };
+type JobOutcome = { id: string; job_type: string; status: string; run_at: string | null; completed_at: string | null; last_error: string | null; created_at: string };
+type ActionFeedback = { id: string; action_id: string; job_id: string | null; feedback_type: 'positive' | 'neutral' | 'negative'; rating: number | null; notes: string | null; created_by: string; created_at: string };
+type EnrichedAction = CommandAction & { task_outcome: TaskOutcome | null; external_job: JobOutcome | null; feedback: ActionFeedback[] };
+type ReviewerActivity = { reviewer_id: string; reviews: number; approvals: number; rejections: number };
+type OutcomeCounts = { executed: number; completed: number; open: number; cancelled: number };
+type FeedbackCounts = { positive: number; neutral: number; negative: number; rated_count: number; rating_total: number };
+type LearningGroup = { action_type: string; sample_size: number; distinct_action_ids: Set<string>; positive: number; neutral: number; negative: number; ratings: number; rating_total: number };
+
+function isInboundMessage(value: unknown): value is { role: string; at: string } {
+  if (typeof value !== 'object' || value === null) return false;
+  const message = value as Record<string, unknown>;
+  return message.role === 'user' && typeof message.at === 'string';
+}
+
 export async function GET(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   const orgId = String(req.nextUrl.searchParams.get('organizationId') || '');
@@ -11,29 +42,55 @@ export async function GET(req: NextRequest) {
   if (!await requireGrowthFeature(ctx.db, ctx.userId, orgId, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
   const { data, error } = await ctx.db.from('growth_command_actions').select('id,action_type,title,description,due_at,status,created_by,approved_by,approved_at,rejected_by,rejected_at,reviewed_by,reviewed_at,approval_note,rejection_reason,executed_by,executed_at,result,error_message,created_at,updated_at').eq('organization_id', orgId).order('created_at', { ascending: false }).limit(100);
   if (error) return apiJson({ error: 'Action history unavailable. Apply the Command Action Execution migration.' }, 503);
-  const actions = data || [];
-  const taskIds = actions.map((a:any) => a.result?.task_id).filter((id:any): id is string => typeof id === 'string');
-  const jobIds = actions.map((a:any) => a.result?.job_id).filter((id:any): id is string => typeof id === 'string');
+  const actions = (data || []) as CommandAction[];
+  const taskIds = actions.map((action) => action.result?.task_id).filter((id): id is string => typeof id === 'string');
+  const jobIds = actions.map((action) => action.result?.job_id).filter((id): id is string => typeof id === 'string');
   const [taskResult, feedbackResult, jobResult] = await Promise.all([
-    taskIds.length ? ctx.db.from('growth_tasks').select('id,status,completed_at,updated_at').eq('organization_id', orgId).in('id', taskIds) : Promise.resolve({ data: [], error: null } as any),
+    taskIds.length
+      ? ctx.db.from('growth_tasks').select('id,status,completed_at,updated_at').eq('organization_id', orgId).in('id', taskIds)
+      : Promise.resolve({ data: [], error: null }),
     ctx.db.from('growth_command_action_feedback').select('id,action_id,job_id,feedback_type,rating,notes,created_by,created_at').eq('organization_id', orgId).order('created_at', { ascending: false }).limit(250),
-    jobIds.length ? ctx.db.from('growth_jobs').select('id,job_type,status,run_at,completed_at,last_error,created_at').eq('organization_id', orgId).in('id', jobIds) : Promise.resolve({ data: [], error: null } as any)
+    jobIds.length
+      ? ctx.db.from('growth_jobs').select('id,job_type,status,run_at,completed_at,last_error,created_at').eq('organization_id', orgId).in('id', jobIds)
+      : Promise.resolve({ data: [], error: null })
   ]);
   if (taskResult.error || feedbackResult.error || jobResult.error) return apiJson({ error: 'Action outcome tracking is unavailable. Apply the Function 7 migration.' }, 503);
-  const taskById = new Map((taskResult.data || []).map((t:any) => [t.id, t]));
-  const jobById = new Map((jobResult.data || []).map((j:any) => [j.id, j]));
-  const feedbackByAction = new Map<string, any[]>();
-  for (const f of feedbackResult.data || []) { const list = feedbackByAction.get(f.action_id) || []; list.push(f); feedbackByAction.set(f.action_id, list); }
-  const enriched = actions.map((a:any) => ({ ...a, task_outcome: a.result?.task_id ? taskById.get(a.result.task_id) || null : null, external_job: a.result?.job_id ? jobById.get(a.result.job_id) || null : null, feedback: feedbackByAction.get(a.id) || [] }));
-  const outcomes = enriched.reduce((acc:any, a:any) => { const status = a.task_outcome?.status; if (status === 'done') acc.completed++; else if (status === 'cancelled') acc.cancelled++; else if (status) acc.open++; if (a.status === 'executed') acc.executed++; return acc; }, { executed: 0, completed: 0, open: 0, cancelled: 0 });
+  const taskRows = (taskResult.data || []) as TaskOutcome[];
+  const jobRows = (jobResult.data || []) as JobOutcome[];
+  const feedbackRows = (feedbackResult.data || []) as ActionFeedback[];
+  const taskById = new Map<string, TaskOutcome>(taskRows.map((task) => [task.id, task]));
+  const jobById = new Map<string, JobOutcome>(jobRows.map((job) => [job.id, job]));
+  const feedbackByAction = new Map<string, ActionFeedback[]>();
+  for (const feedback of feedbackRows) {
+    const list = feedbackByAction.get(feedback.action_id) || [];
+    list.push(feedback);
+    feedbackByAction.set(feedback.action_id, list);
+  }
+  const enriched: EnrichedAction[] = actions.map((action) => ({
+    ...action,
+    task_outcome: action.result?.task_id ? taskById.get(action.result.task_id) || null : null,
+    external_job: action.result?.job_id ? jobById.get(action.result.job_id) || null : null,
+    feedback: feedbackByAction.get(action.id) || []
+  }));
+  const outcomes = enriched.reduce<OutcomeCounts>((acc, action) => {
+    const status = action.task_outcome?.status;
+    if (status === 'done') acc.completed++;
+    else if (status === 'cancelled') acc.cancelled++;
+    else if (status) acc.open++;
+    if (action.status === 'executed') acc.executed++;
+    return acc;
+  }, { executed: 0, completed: 0, open: 0, cancelled: 0 });
   // Descriptive governance metrics over the same bounded, workspace-scoped history.
-  const statusCounts = enriched.reduce((acc:any, a:any) => { acc[a.status] = (acc[a.status] || 0) + 1; return acc; }, {} as Record<string, number>);
+  const statusCounts = enriched.reduce<Record<string, number>>((counts, action) => {
+    counts[action.status] = (counts[action.status] || 0) + 1;
+    return counts;
+  }, {});
   const approvedCount = (statusCounts.approved || 0) + (statusCounts.executed || 0);
   const rejectedCount = statusCounts.rejected || 0;
   const decisionCount = approvedCount + rejectedCount;
   const executionAttempts = (statusCounts.executed || 0) + (statusCounts.failed || 0);
   const executionSuccesses = statusCounts.executed || 0;
-  const reviewerMap = new Map<string, any>();
+  const reviewerMap = new Map<string, ReviewerActivity>();
   for (const action of enriched) {
     if (!action.reviewed_by) continue;
     const reviewer = reviewerMap.get(action.reviewed_by) || { reviewer_id: action.reviewed_by, reviews: 0, approvals: 0, rejections: 0 };
@@ -42,10 +99,25 @@ export async function GET(req: NextRequest) {
     if (action.status === 'rejected') reviewer.rejections++;
     reviewerMap.set(action.reviewed_by, reviewer);
   }
-  const failureReasons = enriched.filter((a:any) => a.status === 'failed' || a.error_message).map((a:any) => ({ action_id: a.id, title: a.title, reason: String(a.error_message || 'Execution failed without a recorded reason').slice(0, 500), created_at: a.updated_at || a.created_at })).slice(0, 20);
-  const feedbackCounts = (feedbackResult.data || []).reduce((acc:any, f:any) => { acc[f.feedback_type] = (acc[f.feedback_type] || 0) + 1; if (Number.isInteger(f.rating) && f.rating >= 1 && f.rating <= 5) { acc.rated_count++; acc.rating_total += f.rating; } return acc; }, { positive: 0, neutral: 0, negative: 0, rated_count: 0, rating_total: 0 });
+  const failureReasons = enriched
+    .filter((action) => action.status === 'failed' || action.error_message)
+    .map((action) => ({
+      action_id: action.id,
+      title: action.title,
+      reason: String(action.error_message || 'Execution failed without a recorded reason').slice(0, 500),
+      created_at: action.updated_at || action.created_at
+    }))
+    .slice(0, 20);
+  const feedbackCounts = feedbackRows.reduce<FeedbackCounts>((counts, feedback) => {
+    counts[feedback.feedback_type]++;
+    if (Number.isInteger(feedback.rating) && feedback.rating !== null && feedback.rating >= 1 && feedback.rating <= 5) {
+      counts.rated_count++;
+      counts.rating_total += feedback.rating;
+    }
+    return counts;
+  }, { positive: 0, neutral: 0, negative: 0, rated_count: 0, rating_total: 0 });
   const governancePerformance = {
-    window: { actions: enriched.length, bounded: true, action_limit: 100, feedback_limit: 250, history_limited: enriched.length === 100 || (feedbackResult.data || []).length === 250 },
+    window: { actions: enriched.length, bounded: true, action_limit: 100, feedback_limit: 250, history_limited: enriched.length === 100 || feedbackRows.length === 250 },
     status_counts: statusCounts,
     pending_reviews: statusCounts.pending_approval || 0,
     approval_rate: decisionCount ? Number((approvedCount / decisionCount * 100).toFixed(1)) : null,
@@ -54,38 +126,38 @@ export async function GET(req: NextRequest) {
     execution_attempts: executionAttempts,
     execution_successes: executionSuccesses,
     execution_failures: statusCounts.failed || 0,
-    reviewer_activity: [...reviewerMap.values()].sort((a:any, b:any) => b.reviews - a.reviews).slice(0, 20),
+    reviewer_activity: [...reviewerMap.values()].sort((a, b) => b.reviews - a.reviews).slice(0, 20),
     failure_reasons: failureReasons,
     feedback_quality: { ...feedbackCounts, average_rating: feedbackCounts.rated_count ? Number((feedbackCounts.rating_total / feedbackCounts.rated_count).toFixed(2)) : null }
   };
   // Descriptive feedback aggregation only: no model training or automatic ranking changes.
-  const actionById = new Map(enriched.map((a:any) => [a.id, a]));
-  const learningGroups = new Map<string, any>();
-  for (const feedback of feedbackResult.data || []) {
-    const action:any = actionById.get(feedback.action_id);
+  const actionById = new Map<string, EnrichedAction>(enriched.map((action) => [action.id, action]));
+  const learningGroups = new Map<string, LearningGroup>();
+  for (const feedback of feedbackRows) {
+    const action = actionById.get(feedback.action_id);
     if (!action) continue;
     const key = String(action.action_type || 'unknown');
-    const group = learningGroups.get(key) || { action_type: key, sample_size: 0, distinct_action_ids: new Set<string>(), positive: 0, neutral: 0, negative: 0, ratings: 0, rating_total: 0 };
+    const group: LearningGroup = learningGroups.get(key) ?? { action_type: key, sample_size: 0, distinct_action_ids: new Set<string>(), positive: 0, neutral: 0, negative: 0, ratings: 0, rating_total: 0 };
     group.sample_size++;
     group.distinct_action_ids.add(action.id);
-    group[feedback.feedback_type] = (group[feedback.feedback_type] || 0) + 1;
-    if (Number.isInteger(feedback.rating) && feedback.rating >= 1 && feedback.rating <= 5) { group.ratings++; group.rating_total += feedback.rating; }
+    group[feedback.feedback_type]++;
+    if (typeof feedback.rating === 'number' && Number.isInteger(feedback.rating) && feedback.rating >= 1 && feedback.rating <= 5) { group.ratings++; group.rating_total += feedback.rating; }
     learningGroups.set(key, group);
   }
-  const recommendationLearning = [...learningGroups.values()].map((g:any) => ({
+  const recommendationLearning = [...learningGroups.values()].map((g) => ({
     action_type: g.action_type, sample_size: g.sample_size, distinct_actions: g.distinct_action_ids.size, positive: g.positive, neutral: g.neutral, negative: g.negative,
     positive_rate: g.sample_size ? Number((g.positive / g.sample_size).toFixed(3)) : null,
     average_rating: g.ratings ? Number((g.rating_total / g.ratings).toFixed(2)) : null,
     evidence_level: g.distinct_action_ids.size >= 5 ? 'directional' : 'insufficient_sample',
     recommendation: g.distinct_action_ids.size < 5 ? 'Collect feedback across at least 5 distinct actions before changing guidance.' : g.negative > g.positive ? 'Human review recommended: negative feedback exceeds positive feedback.' : 'Continue monitoring; no automatic ranking change is applied.'
   }));
-  return apiJson({ actions: enriched, outcomes, governancePerformance, outcomeAttribution: 'Operational task status only; revenue or KPI causality is not inferred.', recommendationLearning, learningWindow: { actions: actions.length, feedback: (feedbackResult.data || []).length, bounded: true, action_limit: 100, feedback_limit: 250, history_limited: actions.length === 100 || (feedbackResult.data || []).length === 250 }, learningPolicy: 'Descriptive human-feedback aggregation only. No model training, automatic recommendation ranking changes, or revenue/KPI causality claims.' });
+  return apiJson({ actions: enriched, outcomes, governancePerformance, outcomeAttribution: 'Operational task status only; revenue or KPI causality is not inferred.', recommendationLearning, learningWindow: { actions: actions.length, feedback: feedbackRows.length, bounded: true, action_limit: 100, feedback_limit: 250, history_limited: actions.length === 100 || feedbackRows.length === 250 }, learningPolicy: 'Descriptive human-feedback aggregation only. No model training, automatic recommendation ranking changes, or revenue/KPI causality claims.' });
 }
 
 export async function POST(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   try {
-    const b = await req.json(), orgId = String(b.organizationId || ''), actionType = String(b.actionType || 'create_task'), title = String(b.title || '').trim().slice(0,160), description = String(b.description || '').trim().slice(0,2000);
+    const b = await req.json() as Record<string, unknown>, orgId = String(b.organizationId || ''), actionType = String(b.actionType || 'create_task'), title = String(b.title || '').trim().slice(0,160), description = String(b.description || '').trim().slice(0,2000);
     if (!await requireGrowthRole(ctx.db, ctx.userId, orgId, ['owner','manager'])) return apiJson({ error: 'Owner or manager permission required to propose an executable action.' }, 403);
     if (!await requireGrowthFeature(ctx.db, ctx.userId, orgId, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
     if (!['create_task','send_email','send_whatsapp'].includes(actionType)) return apiJson({ error: 'Unsupported Command Center action type.' }, 400);
@@ -113,7 +185,8 @@ export async function POST(req: NextRequest) {
         const whatsappDigits = String(lead.phone || '').replace(/\D/g, '');
         if (whatsappDigits.length < 8 || whatsappDigits.length > 15 || !lead.conversation_id) return apiJson({ error: 'WhatsApp free-form action requires a phone number and customer conversation. Use the approved template workflow outside the 24-hour window.' }, 409);
         const { data: conversation } = await ctx.db.from('growth_conversations').select('messages,channel').eq('id', lead.conversation_id).eq('organization_id', orgId).maybeSingle();
-        const lastInbound = [...(Array.isArray(conversation?.messages) ? conversation.messages : [])].reverse().find((m:any) => m?.role === 'user' && m?.at);
+        const messages: unknown[] = Array.isArray(conversation?.messages) ? conversation.messages : [];
+        const lastInbound = [...messages].reverse().find(isInboundMessage);
         const inboundAt = lastInbound?.at ? Date.parse(lastInbound.at) : NaN;
         if (conversation?.channel !== 'whatsapp' || !Number.isFinite(inboundAt) || Date.now() - inboundAt > 24*60*60*1000) return apiJson({ error: 'WhatsApp free-form action requires an active 24-hour customer-service window. Use an approved template otherwise.' }, 409);
         actionPayload = { lead_id: leadId, message: body.slice(0,3500) };
@@ -129,7 +202,7 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   try {
-    const b = await req.json(), orgId = String(b.organizationId || ''), id = String(b.id || ''), operation = String(b.operation || '');
+    const b = await req.json() as Record<string, unknown>, orgId = String(b.organizationId || ''), id = String(b.id || ''), operation = String(b.operation || '');
     if (!await requireGrowthRole(ctx.db, ctx.userId, orgId, ['owner','manager'])) return apiJson({ error: 'Owner or manager permission required.' }, 403);
     if (!await requireGrowthFeature(ctx.db, ctx.userId, orgId, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
     if (operation === 'feedback') {
@@ -165,7 +238,6 @@ export async function PATCH(req: NextRequest) {
     if (!id || !['approve','reject','execute'].includes(operation)) return apiJson({ error: 'Action ID and supported operation are required.' }, 400);
     const { data: action, error: readError } = await ctx.db.from('growth_command_actions').select('*').eq('id', id).eq('organization_id', orgId).maybeSingle();
     if (readError || !action) return apiJson({ error: 'Action proposal not found in this workspace.' }, 404);
-    const now = new Date().toISOString();
     if (operation === 'approve' || operation === 'reject') {
       if (action.status !== 'pending_approval') return apiJson({ error: 'Only pending proposals can be reviewed.' }, 409);
       const reviewNote = String(b.reviewNote || '').trim().slice(0, 1200);

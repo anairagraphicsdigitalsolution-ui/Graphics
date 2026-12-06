@@ -1,8 +1,5 @@
 {
   "crons": [
-    {
-      "path": "/api/growth/worker",
-      "schedule": "0 3 * * *"
-    }
+    { "path": "/api/growth/worker", "schedule": "0 3 * * *" }
   ]
 }

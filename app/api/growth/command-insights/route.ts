@@ -7,6 +7,16 @@ export const dynamic = 'force-dynamic';
 const DAY = 86400000;
 const pct = (value: number) => Number(value.toFixed(1));
 
+type LeadInsightRow = {
+  id: string; name?: string | null; status?: string | null;
+  lead_temperature?: string | null; lead_score?: number | string | null; created_at?: string | null;
+};
+type TaskInsightRow = { id: string; status?: string | null; due_at?: string | null };
+type ActionInsightRow = { id: string; status?: string | null; created_at?: string | null; updated_at?: string | null };
+type CampaignInsightRow = { id: string; name?: string | null; status?: string | null; created_at?: string | null };
+
+const rowsOrEmpty = <T,>(value: unknown): T[] => Array.isArray(value) ? value as T[] : [];
+
 export async function GET(req: NextRequest) {
   const ctx = await growthContext(req);
   if ('response' in ctx) return ctx.response;
@@ -27,12 +37,16 @@ export async function GET(req: NextRequest) {
   ]);
   if (currentLeads.error || previousLeads.error || tasks.error || actions.error || campaigns.error) return apiJson({ error: 'Business risk insights are unavailable. Verify that the CRM, task and Command Center migrations are applied.' }, 503);
 
-  const current = currentLeads.data || [], previous = previousLeads.data || [], taskRows = tasks.data || [], actionRows = actions.data || [], campaignRows = campaigns.data || [];
-  const activeTasks = taskRows.filter((row: any) => !['done', 'completed', 'cancelled'].includes(String(row.status || '').toLowerCase()));
-  const overdueTasks = activeTasks.filter((row: any) => row.due_at && Date.parse(row.due_at) < now);
-  const coldLeads = current.filter((row: any) => String(row.lead_temperature || '').toLowerCase() === 'cold');
-  const terminalActions = actionRows.filter((row: any) => ['executed', 'failed'].includes(String(row.status || '').toLowerCase()));
-  const failedActions = terminalActions.filter((row: any) => row.status === 'failed');
+  const current = rowsOrEmpty<LeadInsightRow>(currentLeads.data);
+  const previous = rowsOrEmpty<Pick<LeadInsightRow, 'id' | 'status' | 'lead_temperature' | 'created_at'>>(previousLeads.data);
+  const taskRows = rowsOrEmpty<TaskInsightRow>(tasks.data);
+  const actionRows = rowsOrEmpty<ActionInsightRow>(actions.data);
+  const campaignRows = rowsOrEmpty<CampaignInsightRow>(campaigns.data);
+  const activeTasks = taskRows.filter((row) => !['done', 'completed', 'cancelled'].includes(String(row.status || '').toLowerCase()));
+  const overdueTasks = activeTasks.filter((row) => row.due_at && Date.parse(row.due_at) < now);
+  const coldLeads = current.filter((row) => String(row.lead_temperature || '').toLowerCase() === 'cold');
+  const terminalActions = actionRows.filter((row) => ['executed', 'failed'].includes(String(row.status || '').toLowerCase()));
+  const failedActions = terminalActions.filter((row) => row.status === 'failed');
   const insights: Array<{ key: string; severity: 'high' | 'medium' | 'low'; title: string; evidence: string; recommendation: string; confidence: 'limited' | 'moderate' | 'strong' }> = [];
   let riskIndex = 0;
 
@@ -61,10 +75,10 @@ export async function GET(req: NextRequest) {
   }
   const incompleteSources = [currentLeads.count === null || current.length >= 1000, previousLeads.count === null || previous.length >= 1000, tasks.count === null || taskRows.length >= 2000, actions.count === null || actionRows.length >= 1000, campaigns.count === null || campaignRows.length >= 200].filter(Boolean).length;
   // Opportunity signals are deterministic, evidence-backed prompts. They never execute outreach or mutate CRM/campaign records.
-  const openLeads = current.filter((row: any) => !['won', 'lost', 'closed', 'converted'].includes(String(row.status || '').toLowerCase()));
-  const highIntentLeads = openLeads.filter((row: any) => String(row.lead_temperature || '').toLowerCase() === 'hot' || Number(row.lead_score || 0) >= 75);
-  const warmLeads = openLeads.filter((row: any) => String(row.lead_temperature || '').toLowerCase() === 'warm');
-  const draftCampaigns = campaignRows.filter((row: any) => String(row.status || '').toLowerCase() === 'draft');
+  const openLeads = current.filter((row) => !['won', 'lost', 'closed', 'converted'].includes(String(row.status || '').toLowerCase()));
+  const highIntentLeads = openLeads.filter((row) => String(row.lead_temperature || '').toLowerCase() === 'hot' || Number(row.lead_score || 0) >= 75);
+  const warmLeads = openLeads.filter((row) => String(row.lead_temperature || '').toLowerCase() === 'warm');
+  const draftCampaigns = campaignRows.filter((row) => String(row.status || '').toLowerCase() === 'draft');
   const opportunities: Array<{ key: string; priority: 'high' | 'medium'; title: string; evidence: string; recommendation: string; destination: string; approvalRequired: true }> = [];
   if (highIntentLeads.length >= 3) opportunities.push({ key: 'high_intent_lead_followup', priority: 'high', title: 'High-intent lead follow-up opportunity', evidence: `${highIntentLeads.length} open leads from the last 30 days are marked hot or have a lead score of 75 or higher.`, recommendation: 'Review ownership and recent activity, then approve a prioritized follow-up plan for the most relevant leads.', destination: '/admin/ai-growth/crm', approvalRequired: true });
   if (warmLeads.length >= 5) opportunities.push({ key: 'warm_lead_nurture', priority: 'medium', title: 'Warm lead nurture opportunity', evidence: `${warmLeads.length} open leads from the last 30 days are marked warm.`, recommendation: 'Review segmentation and consent before approving a nurture sequence; do not contact opted-out leads.', destination: '/admin/ai-growth/crm', approvalRequired: true });

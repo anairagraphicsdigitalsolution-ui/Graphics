@@ -5,13 +5,35 @@ export const runtime = 'nodejs';
 const clean = (value: unknown, max = 500) => String(value ?? '').trim().slice(0, max);
 const money = (currency: string, amount: number) => `${currency} ${Number(amount || 0).toFixed(2)}`;
 
+type JsonRecord = Record<string, unknown>;
+type ProposalLineItem = {
+  description?: unknown;
+  quantity?: unknown;
+  amount?: unknown;
+  unitPrice?: unknown;
+  taxAmount?: unknown;
+};
+type ProposalQueueResult = {
+  job_id?: string | null;
+  delivery_status?: string | null;
+};
+
+function isRecord(value: unknown): value is JsonRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isProposalQueueResult(value: unknown): value is ProposalQueueResult {
+  return isRecord(value) && typeof value.job_id === 'string' && value.job_id.length > 0;
+}
+
 /** Queue approved proposal delivery. RPC performs consent validation and an idempotent insert under a row lock. */
 export async function POST(req: NextRequest) {
   const ctx = await growthContext(req);
   if ('response' in ctx) return ctx.response;
   try {
-    const body = await req.json();
-    const organizationId = clean(body.organizationId, 80), proposalId = clean(body.proposalId, 80);
+    const parsedBody: unknown = await req.json();
+    if (!isRecord(parsedBody)) return apiJson({ error: 'Invalid proposal delivery request.' }, 400);
+    const organizationId = clean(parsedBody.organizationId, 80), proposalId = clean(parsedBody.proposalId, 80);
     if (!organizationId || !proposalId) return apiJson({ error: 'Workspace and proposal are required.' }, 400);
     if (!await requireGrowthRole(ctx.db, ctx.userId, organizationId, ['owner', 'manager'])) return apiJson({ error: 'Only workspace owners or managers can send proposals.' }, 403);
     if (!await requireGrowthFeature(ctx.db, ctx.userId, organizationId, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
@@ -27,8 +49,10 @@ export async function POST(req: NextRequest) {
     if (!lead.email || !lead.consent_to_contact || lead.contact_opted_out_at || lead.email_bounced_at || lead.email_complained_at) {
       return apiJson({ error: 'A valid email address, active contact consent, and no opt-out/bounce/complaint are required.' }, 409);
     }
-    const lines = Array.isArray(proposal.line_items) ? proposal.line_items : [];
-    const lineText = lines.map((item: any, index: number) => {
+    const lines: ProposalLineItem[] = Array.isArray(proposal.line_items)
+      ? proposal.line_items.filter(isRecord) as ProposalLineItem[]
+      : [];
+    const lineText = lines.map((item, index) => {
       const description = clean(item?.description, 240) || `Item ${index + 1}`;
       const quantity = Number(item?.quantity || 0), amount = Number(item?.amount ?? quantity * Number(item?.unitPrice || 0));
       return `${index + 1}. ${description} | Qty: ${quantity} | ${money(proposal.currency, amount)} | Tax: ${money(proposal.currency, Number(item?.taxAmount || 0))}`;
@@ -61,8 +85,9 @@ export async function POST(req: NextRequest) {
       const status = /consent|approved|owner|manager|active|already been sent/i.test(message) ? 409 : 500;
       return apiJson({ error: status === 409 ? message : 'Proposal delivery could not be queued.' }, status);
     }
-    const result = Array.isArray(data) ? data[0] : data;
-    if (!result?.job_id) return apiJson({ error: 'Proposal delivery queue returned no job reference.' }, 500);
+    const rawResult: unknown = Array.isArray(data) ? data[0] : data;
+    if (!isProposalQueueResult(rawResult)) return apiJson({ error: 'Proposal delivery queue returned no job reference.' }, 500);
+    const result = rawResult;
     await ctx.db.from('growth_lead_activities').insert({ organization_id: organizationId, lead_id: proposal.lead_id,
       activity_type: 'email', body: `Proposal ${proposal.reference_no} queued for email delivery. It will be marked sent only after provider acceptance.`,
       created_by: ctx.userId, metadata: { proposal_id: proposalId, job_id: result.job_id, delivery_status: result.delivery_status } });

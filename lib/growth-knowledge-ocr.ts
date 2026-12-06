@@ -7,13 +7,20 @@ const OCR_MODEL = 'gpt-4.1-mini';
 const MAX_OCR_OUTPUT = 100_000;
 
 type OcrInput = { bytes: Buffer; fileName: string; mimeType: string; organizationId: string };
+type JsonRecord = Record<string, unknown>;
+const asRecord = (value: unknown): JsonRecord => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as JsonRecord : {};
 
-function extractOutputText(payload: any): string {
-  if (typeof payload?.output_text === 'string') return payload.output_text;
+function extractOutputText(payload: unknown): string {
+  const root = asRecord(payload);
+  if (typeof root.output_text === 'string') return root.output_text;
   const pieces: string[] = [];
-  for (const item of Array.isArray(payload?.output) ? payload.output : []) {
-    for (const content of Array.isArray(item?.content) ? item.content : []) {
-      if (content?.type === 'output_text' && typeof content.text === 'string') pieces.push(content.text);
+  const output = Array.isArray(root.output) ? root.output : [];
+  for (const rawItem of output) {
+    const item = asRecord(rawItem);
+    const contentItems = Array.isArray(item.content) ? item.content : [];
+    for (const rawContent of contentItems) {
+      const content = asRecord(rawContent);
+      if (content.type === 'output_text' && typeof content.text === 'string') pieces.push(content.text);
     }
   }
   return pieces.join('\n');
@@ -49,8 +56,10 @@ export async function extractKnowledgeOcr(db: SupabaseClient, input: OcrInput) {
       ] }],
     }),
   });
-  const payload: any = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(String(payload.error?.message || 'OCR provider rejected this document.').slice(0, 240));
+  const payload: unknown = await response.json().catch(() => ({}));
+  const payloadRecord = asRecord(payload);
+  const providerError = asRecord(payloadRecord.error);
+  if (!response.ok) throw new Error(String(providerError.message || 'OCR provider rejected this document.').slice(0, 240));
   // Preserve line and paragraph boundaries: flattening all whitespace destroys table rows,
   // headings and form structure that downstream chunking/search needs to preserve.
   const text = extractOutputText(payload)
@@ -63,13 +72,13 @@ export async function extractKnowledgeOcr(db: SupabaseClient, input: OcrInput) {
     .trim()
     .slice(0, MAX_OCR_OUTPUT);
   if (text.replace(/\[illegible\]/gi, '').replace(/\s/g, '').length < 20) throw new Error('OCR could not extract enough readable text. Try a clearer scan or a text-based PDF.');
-  const usage = payload.usage || {};
+  const usage = asRecord(payloadRecord.usage);
   const { error: usageError } = await db.from('growth_usage_logs').insert({
     organization_id: input.organizationId, provider: 'openai', model: OCR_MODEL,
-    operation: 'knowledge_document_ocr', input_units: usage.input_tokens || 0,
-    output_units: usage.output_tokens || 0,
-    estimated_cost: estimateOpenAICost(OCR_MODEL, usage.input_tokens || 0, usage.output_tokens || 0),
+    operation: 'knowledge_document_ocr', input_units: (typeof usage.input_tokens === 'number' ? usage.input_tokens : 0),
+    output_units: (typeof usage.output_tokens === 'number' ? usage.output_tokens : 0),
+    estimated_cost: estimateOpenAICost(OCR_MODEL, (typeof usage.input_tokens === 'number' ? usage.input_tokens : 0), (typeof usage.output_tokens === 'number' ? usage.output_tokens : 0)),
   });
   if (usageError) console.error('[growth-knowledge-ocr] Usage log insert failed', usageError.message);
-  return { text, model: OCR_MODEL, inputTokens: usage.input_tokens || 0, outputTokens: usage.output_tokens || 0 };
+  return { text, model: OCR_MODEL, inputTokens: (typeof usage.input_tokens === 'number' ? usage.input_tokens : 0), outputTokens: (typeof usage.output_tokens === 'number' ? usage.output_tokens : 0) };
 }

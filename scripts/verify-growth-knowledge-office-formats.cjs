@@ -4,7 +4,7 @@ const { execFileSync } = require('node:child_process');
 const route = fs.readFileSync('app/api/growth/knowledge/documents/route.ts', 'utf8');
 const ui = fs.readFileSync('components/growth-knowledge-documents.tsx', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/20261114160000_growth_knowledge_office_formats_v6907.sql', 'utf8');
-const extractor = fs.readFileSync('lib/growth-knowledge-extract.js', 'utf8');
+const extractor = fs.readFileSync('lib/growth-knowledge-extract.mjs', 'utf8');
 const checks = [
   ['server extraction supports PDF DOCX XLSX', extractor.includes('extractPdf') && extractor.includes('extractDocx') && extractor.includes('extractXlsx')],
   ['Office ZIP parsing bounds entries and expanded size', extractor.includes('MAX_ENTRIES = 500') && extractor.includes('MAX_EXPANDED = 20 * 1024 * 1024')],

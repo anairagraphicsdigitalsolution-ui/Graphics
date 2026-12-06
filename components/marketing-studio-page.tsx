@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {SiteLayout,PageHero} from "@/components/site-shell";
+import {SiteLayout} from "@/components/site-shell";
 import {getPortfolioContent} from "@/lib/content";
 import {studioDefaults as defaults} from "@/lib/studio-content";
 

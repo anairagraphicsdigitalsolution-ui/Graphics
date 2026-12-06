@@ -34,7 +34,7 @@ export async function PATCH(req:NextRequest){
   const media=Array.isArray(creative.media_urls)?creative.media_urls:[];const urls=media.map((x:unknown)=>safePublicUrl(x));
   const link=safePublicUrl(creative.destination_url);
   if(!link||urls.some((x:string|null)=>!x))return apiJson({error:'Creative media and destination must be public HTTPS URLs.'},400);
-  let linkData:any;
+  let linkData: Record<string, unknown>;
   if(creative.format==='IMAGE'){
     if(urls.length!==1)return apiJson({error:'Image creative requires exactly one media URL.'},400);
     linkData={link,picture:urls[0],message:creative.primary_text,name:creative.headline||creative.name,description:creative.description||undefined,call_to_action:{type:creative.call_to_action,value:{link}}};

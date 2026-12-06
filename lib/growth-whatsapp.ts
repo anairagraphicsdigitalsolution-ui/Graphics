@@ -1,9 +1,10 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { decryptSecret } from '@/lib/growth-crypto';
 import { getWorkspaceIntegration } from '@/lib/growth-integrations';
 
 export type WhatsAppCredentials = { access_token: string; phone_number_id: string; graph_api_version: string; waba_id?: string | null };
 
-export async function getWhatsAppCredentials(db: any, organizationId: string, phoneNumberId?: string | null): Promise<WhatsAppCredentials | null> {
+export async function getWhatsAppCredentials(db: SupabaseClient, organizationId: string, phoneNumberId?: string | null): Promise<WhatsAppCredentials | null> {
   let query = db.from('growth_whatsapp_connections')
     .select('encrypted_credentials,phone_number_id,waba_id,graph_api_version,connection_status')
     .eq('organization_id', organizationId)
@@ -14,8 +15,11 @@ export async function getWhatsAppCredentials(db: any, organizationId: string, ph
   if (!phoneNumberId && (rows?.length || 0) > 1) return null;
   const data = rows?.[0] || null;
   if (data?.encrypted_credentials && data.phone_number_id) {
-    const secret = decryptSecret(data.encrypted_credentials) as any;
-    if (secret?.access_token) return {
+    const decrypted: unknown = decryptSecret(data.encrypted_credentials);
+    const secret = decrypted !== null && typeof decrypted === 'object' && !Array.isArray(decrypted)
+      ? decrypted as Record<string, unknown>
+      : {};
+    if (typeof secret.access_token === 'string' && secret.access_token) return {
       access_token: secret.access_token,
       phone_number_id: data.phone_number_id,
       waba_id: data.waba_id,

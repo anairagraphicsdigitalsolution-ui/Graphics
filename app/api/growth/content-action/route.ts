@@ -32,7 +32,15 @@ export async function PATCH(req:NextRequest){
    if(activeJob?.status==='processing')return apiJson({error:'The publishing worker has already claimed this post. Wait for its provider result before changing its schedule.'},409);
    if(activeJob?.status==='queued'){const {data:cancelled,error:cancelError}=await ctx.db.from('growth_jobs').update({status:'cancelled',last_error:'Cancelled from the content calendar.'}).eq('id',activeJob.id).eq('status','queued').select('id').maybeSingle();if(cancelError||!cancelled)return apiJson({error:'The publishing job was claimed before cancellation. Refresh and check its status.'},409);}
   }
-  const patch:any=action==='submit'?{status:'pending_approval',approved_by:null,approved_at:null}:action==='approve'?{status:'approved',approved_by:ctx.userId,approved_at:new Date().toISOString()}:action==='reject'?{status:'draft',approved_by:null,approved_at:null}:action==='cancel_schedule'?{status:'approved',scheduled_at:null}:null;
+  const patch: Record<string, unknown> | null = action === 'submit'
+    ? { status: 'pending_approval', approved_by: null, approved_at: null }
+    : action === 'approve'
+      ? { status: 'approved', approved_by: ctx.userId, approved_at: new Date().toISOString() }
+      : action === 'reject'
+        ? { status: 'draft', approved_by: null, approved_at: null }
+        : action === 'cancel_schedule'
+          ? { status: 'approved', scheduled_at: null }
+          : null;
   if(!patch)return apiJson({error:'Unsupported content action.'},400);
   const {data,error}=await ctx.db.from('growth_content').update({...patch,updated_at:new Date().toISOString()}).eq('id',id).eq('organization_id',orgId).eq('status',current.status).select('id,title,status,scheduled_at,platform').maybeSingle();
   if(error||!data)return apiJson({error:'Content status could not be updated.'},400);

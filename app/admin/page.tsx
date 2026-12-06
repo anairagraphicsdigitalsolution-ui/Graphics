@@ -56,8 +56,79 @@ export default function Admin(){const [session,setSession]=useState<any>(null);c
 {settingsSection==='hero'&&(<section style={{marginTop:20,padding:22,border:"1px solid #cbbd98",background:"#f2efe5",borderRadius:10}}>
  <h2>Homepage Hero Studio</h2>
  <p style={{fontSize:13,color:"#637168",lineHeight:1.7}}>Manage hero images, readability, text colours and slideshow behaviour. Images are uploaded to Supabase Storage. The hero automatically fills the available area using the selected fit and position.</p>
- <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center",margin:"16px 0"}}>
- <label style={{minWidth:240}}>Add multiple hero images<input type="file" accept="image/*" multiple onChange={async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;setBusy(true);const added:any[]=[];for(const f of files){const url=await uploadImage(f);if(url)added.push({url,alt:f.name});}setSettings((v:any)=>({...v,hero_slides:[...(v.hero_slides||[]),...added]}));setBusy(false);e.target.value="";}}/></label>
+ <div style={{marginTop:16,padding:16,border:"1px solid #8d3c35",borderRadius:9,background:"#160b0d",color:"#f5e7df"}}>
+ <h3 style={{marginBottom:8,color:"#f0b0a0"}}>3D Hero Experience</h3>
+ <p style={{fontSize:12,color:"#c5a8a1",lineHeight:1.6}}>The homepage uses the approved digital-globe composition. Keep the existing hero content, project records and six project links connected.</p>
+ <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={settings.hero_3d_enabled!==false} onChange={e=>setSettings({...settings,hero_3d_enabled:e.target.checked})} style={{width:18}}/> Enable 3D homepage hero</label>
+ <div style={{marginTop:12,padding:12,border:"1px solid rgba(240,176,160,.3)",borderRadius:8,background:"#211114"}}>
+  <strong style={{fontSize:13,color:"#f0c4b8"}}>3D Experience Background Image</strong>
+  <p style={{fontSize:12,color:"#c5a8a1",lineHeight:1.55,margin:"5px 0 10px"}}>Homepage Hero Studio ki Hero Image aur slideshow yahan bhi globe aur project cards ke peeche background mein dikhegi. Dono jagah same active slide use hogi.</p>
+  <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={settings.hero_3d_background_enabled!==false} onChange={e=>setSettings({...settings,hero_3d_background_enabled:e.target.checked})} style={{width:18}}/> Show hero image in 3D experience background</label>
+  <label style={{display:"block",marginTop:10}}>3D background image visibility · {settings.hero_3d_background_opacity??38}%<input type="range" min="0" max="85" value={settings.hero_3d_background_opacity??38} onChange={e=>setSettings({...settings,hero_3d_background_opacity:Number(e.target.value)})} style={{display:"block",width:"100%",marginTop:6}}/></label>
+  <div style={{marginTop:14,paddingTop:12,borderTop:"1px solid rgba(240,176,160,.22)"}}>
+   <strong style={{fontSize:13,color:"#f0c4b8"}}>Background Slideshow & Overlay Controls</strong>
+   <p style={{fontSize:12,color:"#c5a8a1",lineHeight:1.55,margin:"5px 0 10px"}}>Hero Studio ki uploaded images 3D background mein bhi isi transition aur timing ke saath slide hongi. Overlay colour aur darkness ko yahin se bhi control kar sakte hain.</p>
+   <div className="admin-grid">
+    <label>Image transition<select value={settings.hero_transition||"fade"} onChange={e=>setSettings({...settings,hero_transition:e.target.value})}><option value="fade">Fade</option><option value="slide">Slide</option><option value="zoom">Zoom / Fade</option><option value="scroll">Horizontal scroll</option></select></label>
+    <label>Slide interval · seconds<input type="number" min="3" max="60" value={Math.round((settings.hero_interval||6000)/1000)} onChange={e=>setSettings({...settings,hero_interval:Math.max(3000,Math.min(60000,Number(e.target.value)*1000))})}/></label>
+    <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={settings.hero_autoplay!==false} onChange={e=>setSettings({...settings,hero_autoplay:e.target.checked})} style={{width:18}}/> Auto-slide background images</label>
+    <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={settings.hero_overlay_enabled!==false} onChange={e=>setSettings({...settings,hero_overlay_enabled:e.target.checked})} style={{width:18}}/> Enable 3D background overlay</label>
+    <label>Overlay colour<div style={{display:"flex",alignItems:"center",gap:8,marginTop:5}}><input type="color" value={settings.hero_overlay_color||"#061b13"} disabled={settings.hero_overlay_enabled===false} onChange={e=>setSettings({...settings,hero_overlay_color:e.target.value})} style={{width:48,height:36,padding:2}}/><input value={settings.hero_overlay_color||"#061b13"} disabled={settings.hero_overlay_enabled===false} onChange={e=>setSettings({...settings,hero_overlay_color:e.target.value})} placeholder="#061b13"/></div></label>
+    <label>Overlay darkness · {settings.hero_overlay_opacity??42}%<input type="range" min="0" max="95" value={settings.hero_overlay_opacity??42} disabled={settings.hero_overlay_enabled===false} onChange={e=>setSettings({...settings,hero_overlay_opacity:Number(e.target.value)})}/></label>
+   </div>
+   <button type="button" className="filter" style={{marginTop:10}} onClick={()=>setSettings((v:any)=>({...v,hero_overlay_enabled:true,hero_overlay_color:"#061b13",hero_overlay_opacity:42,hero_transition:"fade",hero_interval:6000,hero_autoplay:true}))}>Reset slideshow & overlay</button>
+  </div>
+ </div>
+ </div>
+ <div style={{marginTop:18,padding:16,border:"1px solid #8d3c35",borderRadius:9,background:"#160b0d",color:"#f5e7df"}}>
+ <h3 style={{color:"#f0b0a0"}}>Digital Globe — Visual Control Studio</h3>
+ <p style={{fontSize:12,color:"#c5a8a1",lineHeight:1.6}}>Reference-locked visual system: rotating red wireframe globe, glowing network nodes, a rotating Anaira logo at the centre of a glowing digital globe, with six project cards. Project cards keep their existing project records, images and destinations.</p>
+ <div className="admin-grid">
+ <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={settings.hero_globe_enabled!==false} onChange={e=>setSettings({...settings,hero_globe_enabled:e.target.checked})} style={{width:18}}/> Enable animated digital globe</label>
+ <label>Centre logo image URL<input value={settings.hero_globe_logo_url||"/anaira-logo.png"} onChange={e=>setSettings({...settings,hero_globe_logo_url:e.target.value})}/></label>
+ <label>Upload centre logo<input type="file" accept="image/*" onChange={async e=>{const f=e.target.files?.[0];if(f){setBusy(true);const url=await uploadImage(f);if(url)setSettings((v:any)=>({...v,hero_globe_logo_url:url}));setBusy(false);e.target.value="";}}}/></label>
+ <label>Globe diameter · {settings.hero_globe_size||290}px<input type="range" min="200" max="380" value={settings.hero_globe_size||290} onChange={e=>setSettings({...settings,hero_globe_size:Number(e.target.value)})}/></label>
+ <label>Globe rotation · seconds per turn<input type="number" min="12" max="90" value={settings.hero_globe_rotation_seconds||32} onChange={e=>setSettings({...settings,hero_globe_rotation_seconds:Number(e.target.value)})}/></label>
+ <label>Network density<input type="range" min="8" max="28" value={settings.hero_globe_nodes||18} onChange={e=>setSettings({...settings,hero_globe_nodes:Number(e.target.value)})}/></label>
+ <label>Globe horizontal position · {settings.hero_globe_left??50}%<input type="range" min="35" max="65" value={settings.hero_globe_left??50} onChange={e=>setSettings({...settings,hero_globe_left:Number(e.target.value)})}/></label>
+ <label>Globe vertical position · {settings.hero_globe_top??40}%<input type="range" min="20" max="65" value={settings.hero_globe_top??40} onChange={e=>setSettings({...settings,hero_globe_top:Number(e.target.value)})}/></label>
+ <label>Card width · {settings.hero_card_width||300}px<input type="range" min="230" max="340" value={settings.hero_card_width||300} onChange={e=>setSettings({...settings,hero_card_width:Number(e.target.value)})}/></label>
+ <label>Card glow intensity<input type="range" min="10" max="100" value={settings.hero_card_glow??70} onChange={e=>setSettings({...settings,hero_card_glow:Number(e.target.value)})}/></label>
+ <label>Globe primary glow<input type="color" value={settings.hero_globe_color||"#ff493d"} onChange={e=>setSettings({...settings,hero_globe_color:e.target.value})}/></label>
+ <label>Globe highlight<input type="color" value={settings.hero_globe_highlight||"#ffb18a"} onChange={e=>setSettings({...settings,hero_globe_highlight:e.target.value})}/></label>
+ </div>
+ </div>
+ <div style={{marginTop:18,padding:16,border:"1px solid #d6bd7d",borderRadius:9,background:"#fffaf0"}}>
+ <h3>Floating Project Cards Studio</h3>
+ <p style={{fontSize:12,color:"#637168",lineHeight:1.6}}>Choose which six projects appear around the globe. Set each card image, heading and visibility. The default card image comes from the project record unless you upload an override.</p>
+ <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>
+ {(() => {const priority=["graphics-portfolio","anaira-pos","anaira-crm","anaira-healthcare","anaira-school-erp","anaira-hotel-pms"];const ordered=priority.map(id=>projects.find((p:any)=>p.id===id)).filter(Boolean).concat(projects.filter((p:any)=>!priority.includes(p.id))).slice(0,6);return ordered.map((project:any,i:number)=>{const cards=settings.hero_project_cards||[];const config=cards.find((x:any)=>x.project_id===project.id)||{};const patch=(field:string,value:any)=>setSettings((v:any)=>{const list=[...(v.hero_project_cards||[])];const at=list.findIndex((x:any)=>x.project_id===project.id);const item={...(at>=0?list[at]:{}),project_id:project.id,[field]:value};if(at>=0)list[at]=item;else list.push(item);return {...v,hero_project_cards:list};});return <div key={project.id} style={{padding:12,border:"1px solid #ded3b9",borderRadius:8,background:"#fff"}}>
+ <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><strong>Card {i+1}</strong><label style={{display:"flex",alignItems:"center",gap:6}}><input type="checkbox" checked={config.enabled!==false} onChange={e=>patch("enabled",e.target.checked)} style={{width:16}}/> Show</label></div>
+ <div style={{fontSize:12,color:"#66736b",margin:"5px 0"}}>{project.title}</div>
+ {(config.image_url||project.image_url)&&<img src={config.image_url||project.image_url} alt={project.title} style={{width:"100%",height:100,objectFit:"cover",borderRadius:6}}/>}
+ <label>Card title / name<input value={config.title??project.title} onChange={e=>patch("title",e.target.value)}/></label>
+ <label>Card category / label<input value={config.card_label??(project.kind==="product"?"ANAIRA PRODUCT":project.kind==="creative"?"CREATIVE PORTFOLIO":project.kind==="website"?"WEBSITE PROJECT":"SOFTWARE PROJECT")} onChange={e=>patch("card_label",e.target.value)}/></label>
+ <label>Content type<select value={config.kind??project.kind??"project"} onChange={e=>patch("kind",e.target.value)}>{[["project","Project"],["service","Service"],["product","Product"],["creative","Creative Portfolio"],["website","Website"],["software","Software"],["campaign","Campaign"],["other","Other"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+ <label>Short description<input value={config.description??""} placeholder="Optional one-line card description" onChange={e=>patch("description",e.target.value)}/></label>
+ <label>Card link text<input value={config.cta_label??"VIEW PROJECT ↗"} onChange={e=>patch("cta_label",e.target.value)}/></label>
+ <label>Card image URL<input value={config.image_url??project.image_url??""} onChange={e=>patch("image_url",e.target.value)}/></label>
+ <label>Upload card image<input type="file" accept="image/*" onChange={async e=>{const f=e.target.files?.[0];if(f){setBusy(true);const url=await uploadImage(f);if(url)patch("image_url",url);setBusy(false);e.target.value="";}}}/></label>
+ <label>Card click destination URL<input placeholder={`/projects/${project.id}`} value={config.href??`/projects/${project.id}`} onChange={e=>patch("href",e.target.value)}/></label>
+ </div>})})()}
+ </div>
+ </div>
+ <div style={{marginTop:18,padding:16,border:"1px solid #8d3c35",borderRadius:9,background:"#160b0d",color:"#f5e7df"}}>
+  <h3 style={{color:"#f0b0a0"}}>Globe Core, Pedestal & Connections</h3>
+  <p style={{fontSize:12,color:"#c5a8a1",lineHeight:1.6}}>Fine-tune the rotating Anaira centre logo, the full illuminated circular podium, floor grid, curved card-to-card wires and glowing connection nodes.</p>
+  <div className="admin-grid">
+  <label>Centre logo rotation · seconds per turn<input type="number" min="4" max="30" value={settings.hero_globe_logo_rotation_seconds||10} onChange={e=>setSettings({...settings,hero_globe_logo_rotation_seconds:Number(e.target.value)})}/></label>
+  <label>Centre logo scale · {settings.hero_globe_logo_scale||82}%<input type="range" min="45" max="110" value={settings.hero_globe_logo_scale||82} onChange={e=>setSettings({...settings,hero_globe_logo_scale:Number(e.target.value)})}/></label>
+  <label>Pedestal glow intensity · {settings.hero_globe_pedestal_intensity??70}%<input type="range" min="10" max="100" value={settings.hero_globe_pedestal_intensity??70} onChange={e=>setSettings({...settings,hero_globe_pedestal_intensity:Number(e.target.value)})}/></label>
+  <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={settings.hero_globe_connectors_enabled!==false} onChange={e=>setSettings({...settings,hero_globe_connectors_enabled:e.target.checked})} style={{width:18}}/> Show animated card connection paths</label>
+  </div>
+  </div>
+  <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center",margin:"16px 0"}}>
+  <label style={{minWidth:240}}>Add multiple hero images<input type="file" accept="image/*" multiple onChange={async e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;setBusy(true);const added:any[]=[];for(const f of files){const url=await uploadImage(f);if(url)added.push({url,alt:f.name});}setSettings((v:any)=>({...v,hero_slides:[...(v.hero_slides||[]),...added]}));setBusy(false);e.target.value="";}}/></label>
  <span style={{fontSize:12,color:"#66736b"}}>Upload one or many images (max 10 MB each).</span>
  </div>
  {(() => {
@@ -264,7 +335,7 @@ export default function Admin(){const [session,setSession]=useState<any>(null);c
 <label>Upload replacement certificate<input type="file" accept="image/*,.pdf" onChange={async e=>{const f=e.target.files?.[0];if(f){if(f.type==="application/pdf"){setNotice("Please upload the certificate as JPG, PNG or WebP image.");e.target.value="";return;}setBusy(true);const url=await uploadImage(f);if(url)setSettings((v:any)=>({...v,vyapar_partner_certificate_url:url}));setBusy(false);e.target.value="";}}}/></label><button type="button" className="filter" onClick={()=>setSettings((v:any)=>({...v,vyapar_partner_certificate_url:""}))}>Delete certificate image</button>
 </div>
 <label style={{display:"block",marginTop:16}}>Vyapar plan prices — JSON editor<textarea rows={16} value={JSON.stringify(settings.vyapar_partner_plans||[],null,2)} onChange={e=>{try{const val=JSON.parse(e.target.value);if(!Array.isArray(val))throw new Error();setSettings((v:any)=>({...v,vyapar_partner_plans:val}));}catch{setNotice("Vyapar plans JSON is invalid. Correct it before saving.");}}}/></label>
-<p style={{fontSize:12,color:"#637168"}}>Each row uses plan, tier, mrp, selling and sale_day. Example: {"{"}"plan":"Desktop 1 Year","tier":"Gold","mrp":7699,"selling":4837,"sale_day":4353{"}"}</p>
+<p style={{fontSize:12,color:"#637168"}}>Each row uses plan, tier, mrp, selling and sale_day. Example: {"{"}&quot;plan&quot;:&quot;Desktop 1 Year&quot;,&quot;tier&quot;:&quot;Gold&quot;,&quot;mrp&quot;:7699,&quot;selling&quot;:4837,&quot;sale_day&quot;:4353{"}"}</p>
 <div style={{marginTop:22,padding:18,border:"1px solid #d8cbaa",borderRadius:10,background:"#fffdf7"}}>
 <strong style={{fontSize:16}}>Vyapar Promotional Media Manager</strong>
 <p style={{fontSize:12,color:"#637168",lineHeight:1.7}}>Vyapar team se milne wale promotional banners, product creatives, offers aur certificates yahan upload karein. Har image ke saath apna heading aur description add karein. Images Supabase portfolio-media bucket mein save hongi.</p>
@@ -334,7 +405,7 @@ export default function Admin(){const [session,setSession]=useState<any>(null);c
 {settingsSection==='studio'&&(<section style={{marginTop:22,padding:22,border:"1px solid #cbbd98",background:"#f2efe5",borderRadius:10}}>
 <h2>Premium Studio Pages — Content & Image Manager</h2>
 <p style={{fontSize:13,color:"#637168",lineHeight:1.7}}>Social Media, Advertising, SEO & Creative Studio ke liye page-wise hero image, headings, descriptions, service cards, service images, deliverables aur workflow yahan se manage karein. Changes Save Website Settings ke saath publish honge.</p>
-{([{key:"social",name:"Social Media Page",fallback:"/images/homepage/expertise-2.jpg"},{key:"advertising",name:"Advertising Page",fallback:"/images/homepage/expertise-4.jpg"},{key:"seo",name:"SEO & Digital Growth Page",fallback:"/images/homepage/expertise-5.jpg"},{key:"creative",name:"Creative Studio Page",fallback:"/images/homepage/anaira-workspace.jpg"}] as any[]).map((page:any)=>{const key=`studio_${page.key}`;const data=settings[key]||studioDefaults[page.key]||{};const cards=data.services||[];const setPage=(patch:any)=>setSettings((v:any)=>({...v,[key]:{...(studioDefaults[page.key]||{}),...(v[key]||{}),...patch}}));return <div key={key} style={{marginTop:20,padding:18,background:"#fffdf7",border:"1px solid #dfd2b9",borderRadius:9}}>
+{([{key:"social",name:"Social Media Page",fallback:"/images/homepage/expertise-2.jpg"},{key:"advertising",name:"Advertising Page",fallback:"/images/homepage/expertise-4.jpg"},{key:"seo",name:"SEO & Digital Growth Page",fallback:"/images/homepage/expertise-5.jpg"},{key:"creative",name:"Creative Studio Page",fallback:"/images/homepage/anaira-workspace.jpg"}] as const).map((page)=>{const key=`studio_${page.key}`;const data=settings[key]||studioDefaults[page.key]||{};const cards=data.services||[];const setPage=(patch:any)=>setSettings((v:any)=>({...v,[key]:{...(studioDefaults[page.key]||{}),...(v[key]||{}),...patch}}));return <div key={key} style={{marginTop:20,padding:18,background:"#fffdf7",border:"1px solid #dfd2b9",borderRadius:9}}>
 <h3 style={{margin:"0 0 14px",color:"#173b2d"}}>{page.name}</h3>
 <div className="admin-grid">
 <label>Hero eyebrow<input value={data.eyebrow||""} onChange={e=>setPage({eyebrow:e.target.value})}/></label>

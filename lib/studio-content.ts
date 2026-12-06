@@ -1,4 +1,4 @@
-export const studioDefaults:any={
+export const studioDefaults={
  social:{
   eyebrow:"SOCIAL MEDIA MANAGEMENT · ANAIRA DIGITAL STUDIO",
   title:"Build a social presence people remember.",

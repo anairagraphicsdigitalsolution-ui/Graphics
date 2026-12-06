@@ -23,6 +23,21 @@ function parseCsv(input: string): string[][] {
 const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 const validEmail = (v: string) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
+type LeadStatus = 'new' | 'contacted' | 'qualified' | 'proposal' | 'won' | 'lost';
+type LeadTemperature = 'hot' | 'warm' | 'cold';
+type LeadImportInsert = {
+  organization_id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  requirement: string | null;
+  source: string;
+  status: LeadStatus;
+  lead_temperature: LeadTemperature;
+  lead_score: number;
+  consent_to_contact: false;
+};
+
 export async function POST(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   const orgId = String(req.headers.get('x-organization-id') || '');
@@ -43,7 +58,7 @@ export async function POST(req: NextRequest) {
     if (existing.error) return apiJson({ error: 'Could not check existing workspace contacts.' }, 500);
     const keys = new Set<string>();
     for (const lead of existing.data || []) { if (lead.email) keys.add(`e:${String(lead.email).toLowerCase()}`); if (lead.phone) keys.add(`p:${String(lead.phone).replace(/\D/g, '')}`); }
-    const inserts: any[] = []; let duplicates = 0, invalid = 0;
+    const inserts: LeadImportInsert[] = []; let duplicates = 0, invalid = 0;
     for (const values of rows.slice(1)) {
       const get = (name: string) => { const i = index(name); return i < 0 ? '' : clean(values[i], name === 'requirement' ? 1500 : 500); };
       const name = get('name'), email = get('email').toLowerCase(), phone = get('phone'), requirement = get('requirement');
@@ -51,8 +66,10 @@ export async function POST(req: NextRequest) {
       const emailKey = email ? `e:${email}` : '', phoneKey = phone ? `p:${phone.replace(/\D/g, '')}` : '';
       if ((emailKey && keys.has(emailKey)) || (phoneKey && keys.has(phoneKey))) { duplicates++; continue; }
       if (emailKey) keys.add(emailKey); if (phoneKey) keys.add(phoneKey);
-      const status = ['new','contacted','qualified','proposal','won','lost'].includes(get('status').toLowerCase()) ? get('status').toLowerCase() : 'new';
-      const temperature = ['hot','warm','cold'].includes(get('temperature').toLowerCase()) ? get('temperature').toLowerCase() : 'warm';
+      const statusValue = get('status').toLowerCase();
+      const status: LeadStatus = ['new','contacted','qualified','proposal','won','lost'].includes(statusValue) ? statusValue as LeadStatus : 'new';
+      const temperatureValue = get('temperature').toLowerCase();
+      const temperature: LeadTemperature = ['hot','warm','cold'].includes(temperatureValue) ? temperatureValue as LeadTemperature : 'warm';
       const scoreRaw = Number(get('score')); const score = Number.isInteger(scoreRaw) && scoreRaw >= 0 && scoreRaw <= 100 ? scoreRaw : 50;
       inserts.push({ organization_id: orgId, name, email: email || null, phone: phone || null, requirement: requirement || null, source: get('source') || 'csv_import', status, lead_temperature: temperature, lead_score: score, consent_to_contact: false });
     }

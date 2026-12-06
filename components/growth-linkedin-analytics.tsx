@@ -31,7 +31,7 @@ export default function GrowthLinkedInAnalytics({ organizationId, accounts }: { 
     } catch (error) { setNotice(error instanceof Error ? error.message : 'LinkedIn analytics request failed.'); }
     finally { setBusy(false); }
   }
-  return <section className="growth-note"><h3>LinkedIn Organization Analytics</h3><p>Company Page views, follower gains and post engagement from LinkedIn's organization analytics APIs. Requires approved LinkedIn organization analytics scopes and an administrator/authorized role on the Company Page.</p>
+  return <section className="growth-note"><h3>LinkedIn Organization Analytics</h3><p>Company Page views, follower gains and post engagement from LinkedIn&apos;s organization analytics APIs. Requires approved LinkedIn organization analytics scopes and an administrator/authorized role on the Company Page.</p>
     {linkedInAccounts.length ? <form className="growth-content-form" onSubmit={load}>
       <label>LinkedIn member<select value={accountId} onChange={e => { const id = e.target.value; setAccountId(id); const account = linkedInAccounts.find(a => a.id === id); const orgs = Array.isArray(account?.metadata?.organization_urns) ? account.metadata.organization_urns : []; setOrganizationUrn(orgs[0]?.urn || ''); setReport(null); }}>{linkedInAccounts.map(a => <option key={a.id} value={a.id}>{a.account_name}</option>)}</select></label>
       <label>Authorized Company Page<select value={organizationUrn} onChange={e => setOrganizationUrn(e.target.value)}>{organizations.map((o: any) => <option key={o.urn} value={o.urn}>{o.urn}{o.role ? ` · ${o.role}` : ''}</option>)}</select></label>

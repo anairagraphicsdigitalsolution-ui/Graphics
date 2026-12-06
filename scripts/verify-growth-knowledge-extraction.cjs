@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { deflateRawSync } = require('node:zlib');
-const { extractKnowledgeText } = require('../lib/growth-knowledge-extract.js');
+
 function zip(files) {
   const local = [], central = []; let offset = 0;
   for (const [name, value] of Object.entries(files)) {
@@ -17,6 +17,8 @@ function zip(files) {
 const docx = zip({'word/document.xml':'<w:document><w:body><w:p><w:r><w:t>Anaira DOCX extraction test</w:t></w:r></w:p></w:body></w:document>'});
 const xlsx = zip({'xl/sharedStrings.xml':'<sst><si><t>Hotel CRM</t></si><si><t>Room inventory</t></si></sst>','xl/worksheets/sheet1.xml':'<worksheet><sheetData><row><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row></sheetData></worksheet>'});
 const pdf = Buffer.from('%PDF-1.4\n1 0 obj << /Length 37 >> stream\nBT (Anaira PDF extraction test) Tj ET\nendstream\nendobj\n%%EOF');
+async function main() {
+const { extractKnowledgeText } = await import('../lib/growth-knowledge-extract.mjs');
 const tests = [
   ['DOCX body text', extractKnowledgeText(docx,'test.docx').text.includes('Anaira DOCX extraction test')],
   ['XLSX shared strings and cells', extractKnowledgeText(xlsx,'test.xlsx').text.includes('Hotel CRM') && extractKnowledgeText(xlsx,'test.xlsx').text.includes('Room inventory')],
@@ -25,3 +27,5 @@ const tests = [
 ];
 let failed=0; for(const [name,ok] of tests){console.log(`${ok?'PASS':'FAIL'} ${name}`);if(!ok)failed++;}
 assert.equal(failed,0,`${failed} extraction checks failed`); console.log(`\n${tests.length-failed} PASS / ${failed} FAIL`);
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

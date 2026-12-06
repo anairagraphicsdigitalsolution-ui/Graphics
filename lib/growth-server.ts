@@ -47,16 +47,25 @@ export async function requireGrowthFeature(db: SupabaseClient, userId: string, o
     db.from('growth_subscriptions').select('status,period_end,plan:growth_plans(features,is_active)').eq('organization_id', orgId).maybeSingle(),
   ]);
   if (orgError || subError || !organization || organization.status !== 'active') return false;
-  let features: any = null;
+  let features: Record<string, unknown> | null = null;
   if (subscription) {
     if (!['active','trialing'].includes(String(subscription.status)) || Date.parse(String(subscription.period_end)) <= Date.now()) return false;
-    const plan: any = subscription.plan;
-    if (!plan?.is_active) return false;
-    features = plan.features;
+    const planValue: unknown = subscription.plan;
+    const plan = Array.isArray(planValue) ? planValue[0] : planValue;
+    if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return false;
+    const planRecord = plan as { is_active?: unknown; features?: unknown };
+    if (planRecord.is_active !== true) return false;
+    const planFeatures = planRecord.features;
+    features = planFeatures !== null && typeof planFeatures === 'object' && !Array.isArray(planFeatures)
+      ? planFeatures as Record<string, unknown>
+      : null;
   } else {
     const { data: legacyPlan, error } = await db.from('growth_plans').select('features').eq('slug', organization.plan).eq('is_active', true).maybeSingle();
     if (error) return false;
-    features = legacyPlan?.features;
+    const legacyFeatures: unknown = legacyPlan?.features;
+    features = legacyFeatures !== null && typeof legacyFeatures === 'object' && !Array.isArray(legacyFeatures)
+      ? legacyFeatures as Record<string, unknown>
+      : null;
   }
   if (!features || typeof features !== 'object' || Array.isArray(features)) return true;
   return features[feature] !== false;

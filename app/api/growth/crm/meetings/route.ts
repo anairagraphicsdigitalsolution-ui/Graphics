@@ -2,9 +2,26 @@ import { NextRequest } from 'next/server';
 import { apiJson, growthContext, requireGrowthFeature, requireGrowthRole } from '@/lib/growth-server';
 export const runtime = 'nodejs';
 const clean = (v: unknown, max = 500) => String(v ?? '').trim().slice(0, max);
-const modes = ['online', 'phone', 'in_person'];
-const statuses = ['scheduled', 'completed', 'cancelled', 'no_show'];
-const meetingTransitions: Record<string, string[]> = { scheduled: ['completed', 'cancelled', 'no_show'] };
+type MeetingMode = 'online' | 'phone' | 'in_person';
+type MeetingStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
+type MeetingRequest = Record<string, unknown>;
+const modes: readonly MeetingMode[] = ['online', 'phone', 'in_person'];
+const statuses = ['scheduled', 'completed', 'cancelled', 'no_show'] as const;
+const meetingTransitions: Partial<Record<MeetingStatus, readonly MeetingStatus[]>> = {
+  scheduled: ['completed', 'cancelled', 'no_show'],
+};
+
+function isRecord(value: unknown): value is MeetingRequest {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isMeetingMode(value: unknown): value is MeetingMode {
+  return typeof value === 'string' && modes.includes(value as MeetingMode);
+}
+
+function isMeetingStatus(value: unknown): value is MeetingStatus {
+  return typeof value === 'string' && statuses.includes(value as MeetingStatus);
+}
 
 export async function GET(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
@@ -22,11 +39,13 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   try {
-    const b = await req.json();
+    const payload: unknown = await req.json();
+    if (!isRecord(payload)) return apiJson({ error: 'Invalid meeting details.' }, 400);
+    const b = payload;
     const org = clean(b.organizationId, 80), leadId = clean(b.leadId, 80), title = clean(b.title, 180);
     const starts = typeof b.startsAt === 'string' ? new Date(b.startsAt) : null;
     const ends = typeof b.endsAt === 'string' && b.endsAt ? new Date(b.endsAt) : null;
-    const mode = modes.includes(b.meetingMode) ? b.meetingMode : 'online';
+    const mode: MeetingMode = isMeetingMode(b.meetingMode) ? b.meetingMode : 'online';
     if (!org || !leadId || !title || !starts || Number.isNaN(starts.getTime()) || (ends && (Number.isNaN(ends.getTime()) || ends <= starts))) return apiJson({ error: 'Workspace, lead, title and a valid meeting start/end time are required.' }, 400);
     if (!await requireGrowthRole(ctx.db, ctx.userId, org, ['owner','manager','editor'])) return apiJson({ error: 'CRM editor permission required.' }, 403);
     if (!await requireGrowthFeature(ctx.db, ctx.userId, org, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
@@ -50,13 +69,18 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   try {
-    const b = await req.json(), org = clean(b.organizationId, 80), id = clean(b.meetingId, 80), status = clean(b.status, 30);
-    if (!org || !id || !statuses.includes(status)) return apiJson({ error: 'Workspace, meeting and a valid status are required.' }, 400);
+    const payload: unknown = await req.json();
+    if (!isRecord(payload)) return apiJson({ error: 'Invalid meeting update.' }, 400);
+    const b = payload;
+    const org = clean(b.organizationId, 80), id = clean(b.meetingId, 80);
+    if (!org || !id || !isMeetingStatus(b.status)) return apiJson({ error: 'Workspace, meeting and a valid status are required.' }, 400);
+    const status: MeetingStatus = b.status;
     if (!await requireGrowthRole(ctx.db, ctx.userId, org, ['owner','manager','editor'])) return apiJson({ error: 'CRM editor permission required.' }, 403);
     if (!await requireGrowthFeature(ctx.db, ctx.userId, org, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
     const { data: current, error: loadError } = await ctx.db.from('growth_meetings').select('status').eq('id', id).eq('organization_id', org).maybeSingle();
     if (loadError || !current) return apiJson({ error: 'Meeting not found.' }, 404);
-    if (!(meetingTransitions[current.status] || []).includes(status)) return apiJson({ error: `Invalid meeting transition: ${current.status} to ${status}.` }, 409);
+    const currentStatus = isMeetingStatus(current.status) ? current.status : null;
+    if (!currentStatus || !(meetingTransitions[currentStatus] || []).includes(status)) return apiJson({ error: `Invalid meeting transition: ${String(current.status)} to ${status}.` }, 409);
     const { data, error } = await ctx.db.from('growth_meetings').update({ status, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', org).eq('status', current.status).select('*').maybeSingle();
     if (error) return apiJson({ error: 'Meeting could not be updated.' }, 500);
     if (!data) return apiJson({ error: 'Meeting status changed in another session. Refresh and retry.' }, 409);

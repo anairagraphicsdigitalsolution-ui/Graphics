@@ -6,7 +6,7 @@ export default async function Home(){const {settings,projects}=await getPortfoli
 {number:"04",title:"Software & ERP",description:"POS, CRM, healthcare, school and hospitality systems.",href:"/software",icon:"▦",image_url:"/images/homepage/expertise-4.jpg"},
 {number:"05",title:"SEO & Digital Growth",description:"Search visibility, local SEO and performance analytics.",href:"/digital-growth",icon:"↗",image_url:"/images/homepage/expertise-5.jpg"},
 {number:"06",title:"Content & Creative Campaigns",description:"Reels, content production and digital brand campaigns.",href:"/creative",icon:"◈",image_url:"/images/homepage/expertise-6.jpg"}
-];return <SiteLayout><main><HomeHero settings={settings}/><section className="vyapar-home-feature" aria-label="Vyapar authorised partner">
+];return <SiteLayout><main><HomeHero settings={settings} projects={projects}/><section className="vyapar-home-feature" aria-label="Vyapar authorised partner">
  <div className="vyapar-home-strip"><div className="container">
   <div className="vyapar-home-brand"><img src="/partners/vyapar-logo.png" alt="Vyapar logo"/></div>
   <div className="vyapar-home-copy"><span>AUTHORISED VYAPAR PARTNER <i>·</i> KULLU, HIMACHAL PRADESH</span><strong>Smarter billing. Simpler business. Local support by Anaira.</strong><small>Explore Vyapar billing and business management solutions with our local team.</small></div>

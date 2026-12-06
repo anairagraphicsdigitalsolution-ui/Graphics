@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
-import { extractKnowledgeText, shouldOcrPdf } from '@/lib/growth-knowledge-extract.js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { extractKnowledgeText, shouldOcrPdf } from '@/lib/growth-knowledge-extract.mjs';
 import { createKnowledgeEmbeddings, knowledgeEmbeddingModel } from '@/lib/growth-knowledge-embeddings';
 import { extractKnowledgeOcr } from '@/lib/growth-knowledge-ocr';
 import { apiJson, growthContext, requireGrowthFeature, requireGrowthRole } from '@/lib/growth-server';
@@ -20,7 +21,7 @@ const chunks = (text: string) => {
   }
   return out;
 };
-async function access(db: any, userId: string, orgId: string, write = false) {
+async function access(db: SupabaseClient, userId: string, orgId: string, write = false) {
   return Boolean(orgId)
     && await requireGrowthRole(db, userId, orgId, write ? ['owner', 'manager'] : ['owner', 'manager', 'editor', 'viewer', 'client'])
     && await requireGrowthFeature(db, userId, orgId, 'ai_employee');
@@ -103,11 +104,20 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const ctx = await growthContext(req); if ('response' in ctx) return ctx.response;
   try {
-    const body = await req.json(), orgId = String(body.organizationId || ''), documentId = String(body.documentId || '');
-    if (!documentId || !await access(ctx.db, ctx.userId, orgId, true)) return apiJson({ error: 'Owner or manager permission is required.' }, 403);
+    const body: unknown = await req.json();
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      return apiJson({ error: 'Request body must be a JSON object.' }, 400);
+    }
+    const payload = body as Record<string, unknown>;
+    const orgId = typeof payload.organizationId === 'string' ? payload.organizationId.trim() : '';
+    const documentId = typeof payload.documentId === 'string' ? payload.documentId.trim() : '';
+    if (!orgId || !documentId) return apiJson({ error: 'Organization and document are required.' }, 400);
+    if (!await access(ctx.db, ctx.userId, orgId, true)) return apiJson({ error: 'Owner or manager permission is required.' }, 403);
     const { data: doc } = await ctx.db.from('growth_knowledge_documents').select('id,storage_path')
       .eq('id', documentId).eq('organization_id', orgId).maybeSingle();
-    if (!doc) return apiJson({ error: 'Knowledge document not found.' }, 404);
+    if (!doc || typeof doc.storage_path !== 'string' || !doc.storage_path) {
+      return apiJson({ error: 'Knowledge document not found.' }, 404);
+    }
     const { error: storageError } = await ctx.db.storage.from(BUCKET).remove([doc.storage_path]);
     if (storageError) return apiJson({ error: 'Private document could not be removed.' }, 500);
     const { error } = await ctx.db.from('growth_knowledge_documents').delete().eq('id', documentId).eq('organization_id', orgId);

@@ -9,6 +9,26 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+type ChatMessage = {
+  role: 'user' | 'assistant';
+  content: string;
+  at?: string;
+  source?: string;
+};
+
+type ConversationRecord = {
+  id: string;
+  messages: unknown;
+  needs_human: boolean;
+  status: string;
+};
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (typeof value !== 'object' || value === null) return false;
+  const message = value as Record<string, unknown>;
+  return (message.role === 'user' || message.role === 'assistant') && typeof message.content === 'string';
+}
+
 export async function GET(req: NextRequest) {
   if (!supabaseUrl || !serviceKey) return json({ error: 'Chat service is not configured.' }, 503);
   const slug = String(req.nextUrl.searchParams.get('slug') || '').trim().toLowerCase();
@@ -37,13 +57,15 @@ export async function POST(req: NextRequest) {
     if (!rate.allowed) return json({ error: 'Too many messages. Please wait before trying again.', retryAfter: rate.retryAfter }, 429);
     const { data: org, error: orgError } = await db.from('growth_organizations').select('id,name,brand_profile,knowledge_base,status').eq('slug', slug).eq('status', 'active').maybeSingle();
     if (orgError || !org) return json({ error: 'This AI assistant is not available.' }, 404);
-    let conversation: any = null;
+    let conversation: ConversationRecord | null = null;
     if (conversationId) {
       const { data, error } = await db.from('growth_conversations').select('id,messages,needs_human,status').eq('id', conversationId).eq('organization_id', org.id).eq('visitor_id', visitorId).maybeSingle();
       if (error || !data) return json({ error: 'Conversation not found for this visitor session.' }, 404);
-      conversation = data;
+      conversation = data as ConversationRecord;
     }
-    const history = Array.isArray(conversation?.messages) ? conversation.messages.slice(-12) : [];
+    const history: ChatMessage[] = Array.isArray(conversation?.messages)
+      ? conversation.messages.filter(isChatMessage).slice(-12)
+      : [];
     const now = new Date().toISOString();
     if (conversation?.needs_human || conversation?.status === 'handed_off') {
       const messages = [...history, { role: 'user', content: message, at: now }, { role: 'assistant', content: 'Your message has been shared with our team. A team member will reply here shortly.', at: now, source: 'human_handoff_ack' }].slice(-30);
@@ -58,7 +80,7 @@ export async function POST(req: NextRequest) {
     const quota = await consumeGrowthQuota(db, org.id, 'ai_messages', 1, undefined, { channel: 'website' });
     if (!quota.allowed) return json({ error: quotaErrorMessage(quota), quota }, quota.reason === 'quota_exceeded' ? 402 : 503);
     const system = `You are the website sales assistant for ${org.name}. Use only this business knowledge and do not invent prices, guarantees, delivery dates or capabilities. If information is missing, say the business team will confirm it. Be helpful, concise, professional and respond in the visitor's language. Collect requirements naturally. Never claim an enquiry is submitted unless the lead form is completed. Business knowledge: ${JSON.stringify(org.knowledge_base || {})}. Brand: ${JSON.stringify(org.brand_profile || {})}.`;
-    const response = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.4, max_tokens: 500, messages: [{ role: 'system', content: system }, ...history.filter((m: any) => ['user','assistant'].includes(m.role)).map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 3000) })), { role: 'user', content: message }] }) });
+    const response = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: 0.4, max_tokens: 500, messages: [{ role: 'system', content: system }, ...history.map((m) => ({ role: m.role, content: m.content.slice(0, 3000) })), { role: 'user', content: message }] }) });
     if (!response.ok) {
       const providerError = await response.json().catch(() => ({}));
       const providerMessage = String(providerError?.error?.message || 'OpenAI request failed.').slice(0, 500);

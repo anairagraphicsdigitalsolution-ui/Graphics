@@ -1,6 +1,6 @@
  'use client';
 import Link from 'next/link';
-import {useEffect,useMemo,useState} from 'react';
+import {useCallback,useEffect,useMemo,useState} from 'react';
 type GalleryItem={id?:string;url:string;title?:string;caption?:string;category?:string;alt?:string;featured?:boolean};
 export default function GalleryClient({settings}:{settings:any}){
  const images:GalleryItem[]=Array.isArray(settings.gallery_images)?settings.gallery_images.filter((x:any)=>x&&x.url):[];
@@ -9,14 +9,14 @@ export default function GalleryClient({settings}:{settings:any}){
  const categories=useMemo(()=>['All',...Array.from(new Set(images.map(x=>x.category||'Other')))], [images]);
  const visible=useMemo(()=>{const rows=images.map((x,i)=>({...x,_index:i}));const filtered=category==='All'?rows:rows.filter(x=>(x.category||'Other')===category);return settings.gallery_show_featured_first===false?filtered:filtered.sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));},[images,category,settings.gallery_show_featured_first]);
  const current=active===null?null:images[active];
- function move(delta:number){if(active===null||images.length<2)return;setActive((active+delta+images.length)%images.length);}
+ const move=useCallback((delta:number)=>{if(active===null||images.length<2)return;setActive((active+delta+images.length)%images.length);},[active,images.length]);
  useEffect(()=>{
   if(active===null)return;
   const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setActive(null);if(event.key==='ArrowLeft')move(-1);if(event.key==='ArrowRight')move(1);};
   document.addEventListener('keydown',onKey);
   document.body.style.overflow='hidden';
   return ()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow='';};
- },[active,images.length]);
+ },[active,images.length,move]);
  return <main className="gallery-page" style={{'--gallery-bg':settings.gallery_background||'#f4f0e6','--gallery-accent':settings.gallery_accent||'#d7b76d'} as React.CSSProperties}>
   <div className="gallery-topbar">
    <Link className="gallery-back" href="/"><span aria-hidden="true">←</span><span><small>RETURN TO</small><strong>Home</strong></span></Link>

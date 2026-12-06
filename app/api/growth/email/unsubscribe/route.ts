@@ -18,7 +18,6 @@ async function unsubscribe(token: string) {
   const identity = verifyUnsubscribeToken(token);
   if (!identity) return { error: 'This unsubscribe link is invalid or expired.', status: 400 as const };
   const db = database();
-  const now = new Date().toISOString();
   const { data, error } = await db.rpc('growth_set_lead_channel_consent', {
     p_organization_id: identity.organizationId,
     p_lead_id: identity.leadId,
