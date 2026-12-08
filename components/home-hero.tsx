@@ -77,7 +77,7 @@ export default function HomeHero({ settings, projects = [] }: Props) {
 
 
   return <section className={`hero home-hero ${threeD ? "home-hero-3d" : ""} hero-effect-${effect}`} style={{ backgroundColor: "#061b13", "--hero-overlay-opacity": opacity, "--hero-overlay-color": overlay, "--hero-3d-overlay-opacity": settings.hero_overlay_enabled === false ? 0 : opacity, "--hero-image-position": settings.hero_image_position || "center center", "--hero-image-fit": settings.hero_image_fit || "cover", "--hero-3d-bg-opacity": settings.hero_3d_background_enabled === false ? 0 : Math.min(.95, Math.max(0, Number(settings.hero_3d_background_opacity ?? 70) / 100)), "--hero-scene": slides[index]?.url ? `url("${slides[index].url}")` : (settings.hero_3d_image_url ? `url("${settings.hero_3d_image_url}")` : `url("/images/anaira-hero-stage-v10.jpg")`), "--hero-card-width": `${Math.max(230,Math.min(340,Number(settings.hero_card_width)||300))}px`, "--hero-card-glow": `${Math.max(10,Math.min(100,Number(settings.hero_card_glow??70)))/100}`, "--hero-card-side-inset": `${Math.max(0,Math.min(12,Number(settings.hero_card_side_inset??2)))}%`, "--hero-card-row-1": `${Math.max(5,Math.min(22,Number(settings.hero_card_row_1??12)))}%`, "--hero-card-row-2": `${Math.max(28,Math.min(52,Number(settings.hero_card_row_2??40)))}%`, "--hero-card-row-3": `${Math.max(55,Math.min(82,Number(settings.hero_card_row_3??68)))}%` } as React.CSSProperties}
-    onMouseMove={handlePointerMove} onMouseLeave={e => { setPaused(false); setProjectReveal(false); resetPointer(e); }} onMouseEnter={() => { setProjectReveal(true); }} onFocusCapture={() => setProjectReveal(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setProjectReveal(false); }}>
+    onMouseMove={handlePointerMove} onMouseLeave={e => { setPaused(false); if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setProjectReveal(false); resetPointer(e); }} onMouseEnter={() => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setProjectReveal(true); }} onFocusCapture={() => setProjectReveal(true)} onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setProjectReveal(false); }}>
     <div className={`hero-slides ${threeD ? "hero-slides-3d" : ""}`} aria-hidden="true" style={{ backgroundColor: "#071a14" }}>
       {slides.map((slide, i) => <div key={`${slide.url}-${i}`} className={`hero-slide ${i === index ? "is-active" : ""}`} style={{ backgroundImage: `url("${slide.url}")`, backgroundPosition: settings.hero_image_position || "center center", backgroundSize: settings.hero_image_fit || "cover", transitionDuration: effect === "fade" ? "1200ms" : "900ms" }} />)}
       {settings.hero_overlay_enabled !== false && <><div className="hero-overlay" style={{ backgroundColor: overlay, opacity: threeD ? Math.min(.72, opacity * .72) : opacity }}/><div className="hero-tint"/></>}
@@ -89,7 +89,24 @@ export default function HomeHero({ settings, projects = [] }: Props) {
         <div className="hero-3d-glow hero-3d-glow-one"/>
         <div className="hero-3d-glow hero-3d-glow-two"/>
       </div>
-      <div className={`hero-spatial-stage ${projectReveal ? "is-project-revealed" : ""}`} aria-label="Interactive Anaira digital globe and project selector" tabIndex={0}>
+      <div
+        className={`hero-spatial-stage ${projectReveal ? "is-project-revealed" : ""}`}
+        aria-label="Interactive Anaira digital globe and project selector"
+        tabIndex={0}
+        onClick={(event) => {
+          const target = event.target as HTMLElement;
+          if (target.closest("a")) return;
+          if (window.matchMedia("(max-width: 850px), (hover: none)").matches) {
+            setProjectReveal(value => !value);
+          }
+        }}
+        onKeyDown={(event) => {
+          if ((event.key === "Enter" || event.key === " ") && !(event.target as HTMLElement).closest("a")) {
+            event.preventDefault();
+            setProjectReveal(value => !value);
+          }
+        }}
+      >
         <svg className="anaira-globe-connectors" aria-hidden="true" viewBox="0 0 1000 650" preserveAspectRatio="none" style={{display:settings.hero_globe_connectors_enabled===false?"none":"block"}}>
           <defs>
             <filter id="anaira-wire-glow"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
