@@ -4,3 +4,8 @@ node_modules
 node_modules/
 .next/
 out/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
