@@ -2,10 +2,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-type Workspace = { organization_id: string; role: string };
+type Workspace = { organization_id: string; role: 'owner' | 'manager' };
 type Lead = { id: string; name: string; phone: string };
 type Permission = { id: string; lead_id: string; recipient_phone: string; is_permanent: boolean; expires_at: string | null; requested_at: string };
 type IncomingCall = { id: string; recipient_phone: string; whatsapp_call_id: string; created_at: string; call_metadata: { session?: { sdp_type?: string; sdp?: string }; caller_name?: string } };
+type UnknownRecord = Record<string, unknown>;
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function isWorkspaceMembership(value: unknown): value is Workspace {
+  return isRecord(value) && typeof value.organization_id === 'string' && value.organization_id.length > 0 && (value.role === 'owner' || value.role === 'manager');
+}
+function isPermission(value: unknown): value is Permission {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.lead_id === 'string' && typeof value.recipient_phone === 'string' && typeof value.is_permanent === 'boolean' && (value.expires_at === null || typeof value.expires_at === 'string') && typeof value.requested_at === 'string';
+}
 export default function WhatsAppCallingPage() {
   const [workspaces,setWorkspaces]=useState<Workspace[]>([]);
   const [organizationId,setOrganizationId]=useState('');
@@ -32,7 +42,7 @@ export default function WhatsAppCallingPage() {
       const {data,error}=await supabase.from('growth_members').select('organization_id,role').eq('user_id',user.id);
       if(!live)return;
       if(error){setStatus('Could not load workspace membership.');return;}
-      const allowed=(data||[]).filter((x:any)=>['owner','manager'].includes(String(x.role))).map((x:any)=>({organization_id:String(x.organization_id),role:String(x.role)}));
+      const allowed = (Array.isArray(data) ? data : []).filter(isWorkspaceMembership);
       setWorkspaces(allowed);setOrganizationId(allowed[0]?.organization_id||'');
       setStatus(allowed.length?'Choose a lead with active WhatsApp call permission.':'Workspace owner or manager access is required.');
     })();
@@ -48,7 +58,9 @@ export default function WhatsAppCallingPage() {
       ]);
       if(!live)return;
       if(leadError||permissionError){setStatus('Could not load leads or call permissions. Apply the latest calling migration and check workspace access.');return;}
-      setLeads(leadRows||[]);setPermissions((permissionRows||[]).filter((p:any)=>p.is_permanent||(p.expires_at&&Date.parse(p.expires_at)>Date.now())));
+      setLeads(Array.isArray(leadRows) ? leadRows as Lead[] : []);
+      const currentPermissions = (Array.isArray(permissionRows) ? permissionRows : []).filter(isPermission);
+      setPermissions(currentPermissions.filter((permission) => permission.is_permanent || (permission.expires_at !== null && Date.parse(permission.expires_at) > Date.now())));
       setLeadId('');setPermissionId('');
       setStatus('Only current customer-granted call permissions are eligible.');
     })();

@@ -4,3 +4,4 @@ out/
 build/
 coverage/
 .next-cache/
+next-env.d.ts

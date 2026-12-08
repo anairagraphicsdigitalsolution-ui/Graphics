@@ -1,4 +1,28 @@
-export const aboutDefaults:any={
+export type AboutValue = { title: string; desc: string };
+export type AboutMilestone = { year: string; title: string; desc: string };
+export type AboutPageContent = {
+ eyebrow: string;
+ title: string;
+ description: string;
+ heroImage: string;
+ heroOverlayColor?: string;
+ heroOverlayOpacity?: number;
+ heroEyebrowColor?: string;
+ heroTitleColor?: string;
+ heroDescriptionColor?: string;
+ storyTitle: string;
+ story: string;
+ story2: string;
+ storyImage: string;
+ missionTitle: string;
+ mission: string;
+ visionTitle: string;
+ vision: string;
+ values: AboutValue[];
+ milestones: AboutMilestone[];
+};
+
+export const aboutDefaults: AboutPageContent = {
  eyebrow:"THE ANAIRA STORY · EST. 2013",
  title:"Independent thinking. Creative craft. Technology that moves business forward.",
  description:"We bring design, digital growth and business technology together to help ambitious businesses build a stronger presence and operate with confidence.",

@@ -79,8 +79,9 @@ export async function PATCH(req: NextRequest) {
     if (!await requireGrowthFeature(ctx.db, ctx.userId, org, 'crm')) return apiJson({ error: 'CRM is not included in this workspace plan.' }, 402);
     const { data: current, error: loadError } = await ctx.db.from('growth_meetings').select('status').eq('id', id).eq('organization_id', org).maybeSingle();
     if (loadError || !current) return apiJson({ error: 'Meeting not found.' }, 404);
-    const currentStatus = isMeetingStatus(current.status) ? current.status : null;
-    if (!currentStatus || !(meetingTransitions[currentStatus] || []).includes(status)) return apiJson({ error: `Invalid meeting transition: ${String(current.status)} to ${status}.` }, 409);
+    const currentStatus: MeetingStatus | null = isMeetingStatus(current.status) ? current.status : null;
+    const allowedNextStatuses: readonly MeetingStatus[] = currentStatus ? (meetingTransitions[currentStatus] ?? []) : [];
+    if (!currentStatus || !allowedNextStatuses.includes(status)) return apiJson({ error: `Invalid meeting transition: ${String(current.status)} to ${status}.` }, 409);
     const { data, error } = await ctx.db.from('growth_meetings').update({ status, updated_at: new Date().toISOString() }).eq('id', id).eq('organization_id', org).eq('status', current.status).select('*').maybeSingle();
     if (error) return apiJson({ error: 'Meeting could not be updated.' }, 500);
     if (!data) return apiJson({ error: 'Meeting status changed in another session. Refresh and retry.' }, 409);
