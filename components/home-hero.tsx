@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import HomeServiceHero from "@/components/home-service-hero";
 
 type Slide = { url: string; alt?: string };
 type Props = { settings: any; projects?: any[] };
 
 export default function HomeHero({ settings, projects = [] }: Props) {
+  if ((settings.hero_experience_mode || "service-carousel-3d") === "service-carousel-3d") return <HomeServiceHero settings={settings}/>;
   const heroImageSources = [
     settings.hero_image_url,
     settings.heroImage,

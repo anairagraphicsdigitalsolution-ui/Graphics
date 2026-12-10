@@ -1,24 +1,23 @@
 import Link from "next/link";
+import About3DHero from "@/components/about-3d-hero";
 import {SiteLayout} from "@/components/site-shell";
 import {getPortfolioContent} from "@/lib/content";
 import {aboutDefaults as defaults, type AboutPageContent} from "@/lib/about-content";
 
-function aboutOverlayRgba(hex:string,alpha:number){const value=hex.replace("#","");const full=value.length===3?value.split("").map(c=>c+c).join(""):value;const n=parseInt(full,16);if(!Number.isFinite(n))return `rgba(4,31,22,${alpha})`;return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Math.max(0,Math.min(1,alpha))})`}
 export default async function AboutPage(){
  const {settings}=await getPortfolioContent();
  const d: AboutPageContent = {...defaults,...(settings.about_page || {})};
  const values=Array.isArray(d.values)?d.values:defaults.values;
  const milestones=Array.isArray(d.milestones)?d.milestones:defaults.milestones;
- const overlayColor=d.heroOverlayColor||"#041f16";
- const overlayStrength=Math.max(0,Math.min(100,Number(d.heroOverlayOpacity??82)))/100;
  const heroImage=String(d.heroImage||defaults.heroImage).trim();
  return <SiteLayout><main className="about-premium">
-  <section className="about-premium-hero">
-   <div className="about-premium-hero-image" aria-hidden="true" style={{backgroundImage:`url(${JSON.stringify(heroImage)})`}}/>
-   <div className="about-premium-hero-overlay" aria-hidden="true" style={{backgroundImage:`linear-gradient(90deg,${aboutOverlayRgba(overlayColor,overlayStrength)},${aboutOverlayRgba(overlayColor,overlayStrength*.78)} 48%,${aboutOverlayRgba(overlayColor,overlayStrength*.28)})`}}/>
-   <div className="container about-premium-hero-inner"><span className="about-premium-kicker" style={{color:d.heroEyebrowColor||undefined}}>{d.eyebrow}</span><h1 style={{color:d.heroTitleColor||undefined}}>{d.title}</h1><p style={{color:d.heroDescriptionColor||undefined}}>{d.description}</p><div className="about-hero-bottom"><Link href="/contact">Let’s work together <span>↗</span></Link><small>CREATIVE · DIGITAL · TECHNOLOGY</small></div></div>
-   <div className="about-hero-mark">A<span>.</span></div>
-  </section>
+  <About3DHero eyebrow={d.eyebrow} title={d.title} description={d.description} heroImage={heroImage} cardSettings={{
+  growth:{image:settings.home_about_card_growth_image||"/images/homepage/expertise-5.jpg",size:settings.home_about_card_growth_size||"medium"},
+  branding:{image:settings.home_about_card_branding_image||"/images/homepage/expertise-1.jpg",size:settings.home_about_card_branding_size||"medium"},
+  social:{image:settings.home_about_card_social_image||"/images/homepage/expertise-2.jpg",size:settings.home_about_card_social_size||"medium"},
+  software:{image:settings.home_about_card_software_image||"/images/homepage/expertise-4.jpg",size:settings.home_about_card_software_size||"medium"},
+  web:{image:settings.home_about_card_web_image||"/images/homepage/expertise-3.jpg",size:settings.home_about_card_web_size||"medium"}
+}}/>
   <section className="about-proof-strip" aria-label="Anaira at a glance">
    <div className="container about-proof-grid">
     <div><span>ESTABLISHED</span><strong>2013</strong><small>Rooted in Kullu, Himachal Pradesh</small></div>

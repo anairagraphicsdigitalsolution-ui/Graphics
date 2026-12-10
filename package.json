@@ -154,7 +154,8 @@
     "verify:growth-command-center-external-feedback-v62910": "node scripts/verify-growth-command-center-external-feedback-v62910.cjs",
     "verify:growth-retention-sms-race-type": "node scripts/verify-growth-retention-sms-race-type.cjs",
     "verify:growth-integrations-oauth-narrowing-v61248": "node scripts/verify-growth-integrations-oauth-narrowing-v61248.cjs",
-    "verify:growth-eslint-explicit-any-v61249": "node scripts/verify-growth-eslint-explicit-any-v61249.cjs"
+    "verify:growth-eslint-explicit-any-v61249": "node scripts/verify-growth-eslint-explicit-any-v61249.cjs",
+    "verify:home-service-hero": "node scripts/verify-home-service-hero.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
