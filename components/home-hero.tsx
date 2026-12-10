@@ -7,7 +7,6 @@ type Slide = { url: string; alt?: string };
 type Props = { settings: any; projects?: any[] };
 
 export default function HomeHero({ settings, projects = [] }: Props) {
-  if ((settings.hero_experience_mode || "service-carousel-3d") === "service-carousel-3d") return <HomeServiceHero settings={settings}/>;
   const heroImageSources = [
     settings.hero_image_url,
     settings.heroImage,
@@ -25,10 +24,13 @@ export default function HomeHero({ settings, projects = [] }: Props) {
   const threeD = settings.hero_3d_enabled !== false;
 
   useEffect(() => {
+    if ((settings.hero_experience_mode || "service-carousel-3d") === "service-carousel-3d") return;
     if (slides.length < 2 || paused || settings.hero_autoplay === false) return;
     const id = window.setInterval(() => setIndex(v => (v + 1) % slides.length), interval);
     return () => window.clearInterval(id);
-  }, [slides.length, paused, interval, settings.hero_autoplay]);
+  }, [slides.length, paused, interval, settings.hero_autoplay, settings.hero_experience_mode]);
+
+  if ((settings.hero_experience_mode || "service-carousel-3d") === "service-carousel-3d") return <HomeServiceHero settings={settings}/>;
 
   const handlePointerMove = (event: React.MouseEvent<HTMLElement>) => {
     if (!threeD || window.matchMedia("(max-width: 850px)").matches) return;
