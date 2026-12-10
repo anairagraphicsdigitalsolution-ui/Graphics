@@ -9,7 +9,3 @@ out/
 .env
 .env.*
 !.env.example
-
-tsconfig.tsbuildinfo
-build-log.txt
-typecheck-log.txt
