@@ -1,4 +1,5 @@
 import AISalesChat from '@/components/ai-sales-chat';
+import Script from 'next/script';
 import type { Metadata } from 'next';
 import './globals.css';
 
@@ -6,6 +7,7 @@ const siteUrl = 'https://graphics.anairapos.in';
 const siteTitle = 'Anaira Graphics & Digital Solution';
 const siteDescription =
   'Anaira Graphics & Digital Solution helps businesses grow with premium graphic design, website development, custom software, digital marketing, SEO and hospitality technology. Established in 2013.';
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -14,8 +16,9 @@ export const metadata: Metadata = {
     template: '%s | Anaira Graphics',
   },
   description: siteDescription,
-  alternates: {
-    canonical: '/',
+  alternates: { canonical: '/' },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
   },
   openGraph: {
     type: 'website',
@@ -51,6 +54,22 @@ export default function RootLayout({
       <body>
         {children}
         <AISalesChat />
+        {gaId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){window.dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaId}');
+              `}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   );
