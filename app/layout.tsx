@@ -8,6 +8,7 @@ const siteTitle = 'Anaira Graphics & Digital Solution';
 const siteDescription =
   'Anaira Graphics & Digital Solution helps businesses grow with premium graphic design, website development, custom software, digital marketing, SEO and hospitality technology. Established in 2013.';
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+// Search Console ownership verification is injected through GOOGLE_SITE_VERIFICATION.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
