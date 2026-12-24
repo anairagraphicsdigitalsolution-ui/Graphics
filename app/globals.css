@@ -10553,3 +10553,111 @@ input,select,textarea,button{max-width:100%}
  .vyapar-page .page-hero{transform:none}
  .vyapar-page .page-hero .container{transform:none}
 }
+
+
+/* Homepage Vyapar partner feature — prominent 3D raised banner */
+.vyapar-home-feature{
+  position:relative!important;
+  isolation:isolate;
+  margin:30px 0 22px!important;
+  padding:0 0 18px!important;
+  background:linear-gradient(180deg,#f5efdf 0%,#e7ddc8 100%)!important;
+}
+.vyapar-home-strip{
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden!important;
+  border:1px solid #e5c875!important;
+  border-radius:0 0 16px 16px!important;
+  background:linear-gradient(112deg,#052b1d 0%,#0c5035 48%,#062c20 100%)!important;
+  transform:perspective(1600px) rotateX(.7deg);
+  transform-origin:top center;
+  box-shadow:
+    0 2px 0 rgba(255,248,218,.7) inset,
+    0 -3px 0 rgba(0,0,0,.24) inset,
+    0 4px 0 #b38b3c,
+    0 8px 0 #38543a,
+    0 15px 0 rgba(6,31,21,.13),
+    0 23px 36px rgba(4,27,18,.27)!important;
+}
+.vyapar-home-strip:before{
+  z-index:0!important;
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(255,226,151,.25),transparent 40%),
+    linear-gradient(115deg,rgba(255,255,255,.13),transparent 28%,transparent 72%,rgba(255,211,111,.15)),
+    linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%,rgba(0,0,0,.18))!important;
+}
+.vyapar-home-strip:after{
+  content:"";position:absolute;z-index:2;pointer-events:none;
+  left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,#fff0c5 18%,#d8b45c 50%,#fff0c5 82%,transparent);
+  box-shadow:0 2px 14px rgba(255,220,139,.58);
+}
+.vyapar-home-strip>.container{
+  z-index:1;
+  transform:translateZ(24px);
+}
+.vyapar-home-brand{
+  position:relative;
+  border:1px solid #f0d88f!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,#fffefa,#e9dfc8)!important;
+  box-shadow:0 4px 0 #a88a4e,0 10px 22px rgba(0,0,0,.32),inset 0 1px #fff!important;
+  transform:perspective(700px) translateZ(18px) rotateY(-5deg);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.vyapar-home-brand:hover{
+  transform:perspective(700px) translateZ(26px) rotateY(0) translateY(-3px);
+  box-shadow:0 6px 0 #a88a4e,0 16px 28px rgba(0,0,0,.34),inset 0 1px #fff!important;
+}
+.vyapar-home-copy{
+  transform:translateZ(14px);
+  text-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+.vyapar-home-copy span{
+  text-shadow:0 1px 0 rgba(0,0,0,.35);
+}
+.vyapar-home-copy strong{
+  text-shadow:0 2px 0 rgba(0,0,0,.2),0 7px 16px rgba(0,0,0,.24);
+}
+.vyapar-home-cta{
+  position:relative;
+  z-index:2;
+  border:1px solid #f2d78b!important;
+  border-radius:3px!important;
+  background:linear-gradient(145deg,#ffe8a2 0%,#dcb34e 55%,#bd8b2e 100%)!important;
+  box-shadow:0 4px 0 #8e6b2d,0 9px 18px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.8)!important;
+  transform:translateZ(22px);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.vyapar-home-cta:hover{
+  transform:translateZ(28px) translateY(-4px)!important;
+  box-shadow:0 7px 0 #8e6b2d,0 15px 24px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.85)!important;
+}
+.vyapar-home-marquee{
+  position:relative;
+  margin-top:12px;
+  border:1px solid #d8c18c!important;
+  border-radius:0 0 8px 8px;
+  background:linear-gradient(180deg,#fff9ec 0%,#e8dec9 100%)!important;
+  box-shadow:0 4px 0 #b99a5c,0 10px 18px rgba(32,43,30,.13),inset 0 1px #fff;
+}
+.vyapar-marquee-group span{
+  text-shadow:0 1px 0 #fff;
+}
+.vyapar-marquee-group b{
+  text-shadow:0 2px 0 rgba(112,79,27,.2);
+}
+@media(max-width:760px){
+ .vyapar-home-feature{margin:22px 0 18px!important;padding-bottom:12px!important}
+ .vyapar-home-strip{transform:none;border-radius:0 0 12px 12px!important}
+ .vyapar-home-strip>.container{transform:none}
+ .vyapar-home-brand{transform:none}
+ .vyapar-home-brand:hover{transform:translateY(-2px)}
+ .vyapar-home-copy{transform:none}
+ .vyapar-home-cta{transform:none}
+ .vyapar-home-cta:hover{transform:translateY(-2px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .vyapar-home-strip,.vyapar-home-brand,.vyapar-home-cta{transform:none!important;transition:none!important}
+}
