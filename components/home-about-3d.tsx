@@ -130,7 +130,7 @@ export default function HomeAbout3D({
           const a = i * Math.PI * 2 / list.length + angles.current[k];
           const z = Math.cos(a);
           node.style.transform = `translate3d(${Math.sin(a)*radius}px,${yOffset+z*vertical}px,${z*radius*.55}px) translate(-50%,-50%)`;
-          node.style.opacity = "1";
+          node.style.opacity = String(.65 + .35 * (z + 1) / 2);
           node.style.zIndex = String(Math.round(10 + z * 10));
         });
       });
