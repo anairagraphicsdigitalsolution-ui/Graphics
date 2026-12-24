@@ -79,8 +79,8 @@ export default function HomeAbout3D({
     setImageFailed(false);
     const full = Math.PI * 2;
     const current = angles.current[group];
-    const destination = Math.PI / 2 - index * full / list.length;
-    targets.current[group] = current + (((destination - current) % full + full * 1.5) % full) - Math.PI;
+    const itemAngle = index * full / list.length;
+    targets.current[group] = current + ((((-itemAngle - current) % full) + full * 1.5) % full) - Math.PI;
     tour.current = [group, index];
   }, [services]);
 
@@ -130,7 +130,7 @@ export default function HomeAbout3D({
           const a = i * Math.PI * 2 / list.length + angles.current[k];
           const z = Math.cos(a);
           node.style.transform = `translate3d(${Math.sin(a)*radius}px,${yOffset+z*vertical}px,${z*radius*.55}px) translate(-50%,-50%)`;
-          node.style.opacity = String(.65 + .35 * (z + 1) / 2);
+          node.style.opacity = "1";
           node.style.zIndex = String(Math.round(10 + z * 10));
         });
       });
@@ -245,7 +245,7 @@ export default function HomeAbout3D({
             onPointerLeave={() => { tilt.current.x = 0; tilt.current.y = 0; }}
           >
             <div className={s.world} ref={worldRef}>
-              <img className={s.centerImage} src={heroImage || "/anaira-logo.png"} alt="Anaira" draggable={false} onError={(event) => { const image = event.currentTarget; if (!image.src.endsWith("/anaira-logo.png")) image.src = "/anaira-logo.png"; else image.style.visibility = "hidden"; }} />
+              <img className={s.centerLogo} src="/anaira-logo.png" alt="Anaira logo" draggable={false} />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
