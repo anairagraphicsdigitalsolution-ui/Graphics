@@ -251,7 +251,7 @@ export default function HomeAbout3D({
               <div className={s.globe} aria-hidden="true">
                 {Array.from({ length: 5 }, (_, i) => <i key={i} style={{ "--n": i } as React.CSSProperties} />)}
               </div>
-              <img className={s.logo} src="/anaira-logo.png" alt="Anaira logo" />
+              <img className={s.logo} src="https://graphics.anairapos.in/anaira-logo.png" alt="Anaira logo" />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
