@@ -96,8 +96,6 @@ export default function HomeAbout3D({
     let frame = 0;
     const loop = () => {
       const t = tilt.current;
-      t.x += (t.targetX - t.x) * .08;
-      t.y += (t.targetY - t.y) * .08;
       world.style.transform = `rotateX(${t.x}deg) rotateY(${t.y}deg)`;
 
       if (auto.current && !hold.current && drag.current === null) {
@@ -191,8 +189,8 @@ export default function HomeAbout3D({
     if (auto.current) {
       const rect = stageRef.current?.getBoundingClientRect();
       if (rect) {
-        tilt.current.targetY = ((event.clientX - rect.left) / rect.width - .5) * 12;
-        tilt.current.targetX = ((event.clientY - rect.top) / rect.height - .5) * -10;
+        tilt.current.y = ((event.clientX - rect.left) / rect.width - .5) * 12;
+        tilt.current.x = ((event.clientY - rect.top) / rect.height - .5) * -10;
       }
     }
     if (drag.current !== null) {
@@ -245,7 +243,7 @@ export default function HomeAbout3D({
             ref={stageRef}
             onPointerDown={event => { drag.current = event.clientX; }}
             onPointerMove={onPointerMove}
-            onPointerLeave={() => { tilt.current.targetX = 0; tilt.current.targetY = 0; }}
+            onPointerLeave={() => { tilt.current.x = 0; tilt.current.y = 0; }}
           >
             <div className={s.world} ref={worldRef}>
               <div className={s.globe} aria-hidden="true">
