@@ -10238,3 +10238,17 @@ input,select,textarea,button{max-width:100%}
 .ana-topline-inner span{white-space:nowrap}
 .ana-3d-header{padding-top:10px}
 @media(max-width:700px){.ana-topline{font-size:7px;letter-spacing:.1em}.ana-topline-inner{width:calc(100% - 28px);gap:8px}.ana-topline-inner span{white-space:normal}.ana-topline-inner span:last-child{text-align:right}}
+
+
+/* Refined top tagline strip + reliable Services dropdown chevron */
+.ana-3d-header{padding:5px 0 16px}
+.ana-topline{padding:0;color:#d8c891;font-size:9px;line-height:1.2;letter-spacing:.17em;font-weight:700;border-bottom:1px solid rgba(226,190,104,.22)}
+.ana-topline-inner{min-height:27px;width:min(1440px,calc(100% - 64px));gap:20px}
+.ana-topline-inner span{display:block}
+.ana-nav-dropdown{position:relative;align-self:stretch;display:flex;align-items:center}
+.ana-nav-dropdown>.ana-nav-link{height:100%}
+.ana-nav-chevron{display:inline-block;width:7px;height:7px;margin: -3px 0 0 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .18s ease}
+.ana-nav-dropdown.is-open>.ana-nav-link .ana-nav-chevron{transform:rotate(225deg);margin-top:4px}
+.ana-dropdown-panel{top:calc(100% + 2px);z-index:20}
+.ana-dropdown-panel:before{top:-12px;height:12px}
+@media(max-width:700px){.ana-3d-header{padding:5px 0 12px}.ana-topline{font-size:7px;letter-spacing:.08em}.ana-topline-inner{width:calc(100% - 28px);min-height:25px;gap:8px}.ana-topline-inner span{white-space:normal}}
