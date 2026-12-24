@@ -10492,3 +10492,64 @@ input,select,textarea,button{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .vyapar-brand-card,.vyapar-actions .btn,.vyapar-call{transition:none!important;transform:none!important}
 }
+
+
+/* Visible 3D extrusion — stronger dimensional face on the Vyapar hero */
+.vyapar-page .page-hero{
+  z-index:1!important;
+  margin:0 0 10px!important;
+  border:1px solid #d9b65f!important;
+  border-radius:0 0 18px 18px!important;
+  background-color:#073b29!important;
+  transform:perspective(1800px) rotateX(.65deg);
+  transform-origin:top center;
+  box-shadow:
+    0 2px 0 #f9e8b8 inset,
+    0 -3px 0 rgba(0,0,0,.28) inset,
+    0 5px 0 #9b7833,
+    0 9px 0 #31513a,
+    0 17px 28px rgba(4,22,14,.38),
+    0 28px 48px rgba(4,22,14,.2)!important;
+}
+.vyapar-page .page-hero:before{
+  z-index:0!important;
+  inset:0!important;
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(255,226,151,.22),transparent 42%),
+    linear-gradient(115deg,rgba(255,255,255,.14),transparent 26%,transparent 72%,rgba(255,213,117,.14)),
+    linear-gradient(180deg,rgba(255,255,255,.08),transparent 35%,rgba(0,0,0,.14))!important;
+}
+.vyapar-page .page-hero:after{
+  top:0!important;height:3px!important;z-index:3!important;
+  background:linear-gradient(90deg,transparent,#fff1c7 18%,#d9b65f 50%,#fff1c7 82%,transparent)!important;
+  box-shadow:0 2px 14px rgba(255,220,139,.65),0 5px 18px rgba(0,0,0,.22)!important;
+}
+.vyapar-page .page-hero .container{
+  z-index:2!important;
+  transform:translateZ(28px);
+  filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));
+}
+.vyapar-page .page-hero .eyebrow{
+  border:1px solid #e4c575!important;
+  border-radius:5px!important;
+  background:linear-gradient(145deg,#174d36,#052d1e)!important;
+  box-shadow:0 3px 0 #6f5628,0 8px 18px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.24)!important;
+}
+.vyapar-page .page-hero h1{
+  text-shadow:0 1px 0 #f7e6b6,0 3px 0 rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.38)!important;
+}
+.vyapar-page .page-hero p{
+  text-shadow:0 2px 4px rgba(0,0,0,.45)!important;
+}
+.vyapar-page .vyapar-intro{
+  position:relative;z-index:0;
+  border-top:1px solid rgba(218,190,125,.55);
+}
+@media(max-width:700px){
+ .vyapar-page .page-hero{transform:none;border-radius:0 0 12px 12px!important}
+ .vyapar-page .page-hero .container{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .vyapar-page .page-hero{transform:none}
+ .vyapar-page .page-hero .container{transform:none}
+}
