@@ -17,7 +17,7 @@ type Props = {
   cardSettings?: Partial<Record<CardKey, { image?: string; size?: string }>>;
   showInfoCard?: boolean;
 };
-type Item = { id: string; title: string; description: string; slug: string; icon: string; image?: string; group: 0 | 1 };
+type Item = { id: string; title: string; description: string; slug: string; icon: string; image?: string; fallbackImage?: string; group: 0 | 1 };
 
 const media = "https://nrsdqrqkffhbicfskilb.supabase.co/storage/v1/object/public/portfolio-media/2026-12-10/";
 const serviceItems: Item[] = [
@@ -57,11 +57,11 @@ export default function HomeAbout3D({
   const auto = useRef(true);
   const [selected, setSelected] = useState<Item>(() => ({
     ...serviceItems[0],
-    image: cardSettings.branding?.image || serviceItems[0].image,
+    image: cardSettings.branding?.image || serviceItems[0].image,\n    fallbackImage: serviceItems[0].image,
   }));
   const services = useMemo(() => serviceItems.map((item, i) => ({
     ...item,
-    image: cardSettings[serviceKeys[i]]?.image || item.image,
+    image: cardSettings[serviceKeys[i]]?.image || item.image,\n    fallbackImage: item.image,
   })), [cardSettings]);
 
   const choose = useCallback((group: 0 | 1, index: number) => {
@@ -242,7 +242,7 @@ export default function HomeAbout3D({
           >
             <div className={s.world} ref={worldRef}>
               <div className={s.globe} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} style={{ "--n": i } as React.CSSProperties} />)}</div>
-              <img className={s.logo} src="https://graphics.anairapos.in/anaira-logo.png" alt="Anaira logo" />
+              <img className={s.logo} src="/anaira-logo.png" alt="Anaira logo" />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
@@ -254,7 +254,7 @@ export default function HomeAbout3D({
           </div>
           {showInfoCard && <div className={s.detailCard} key={selected.id}>
             {selected.group === 0 && selected.image
-              ? <img src={selected.image} alt="" />
+              ? <img src={selected.image} alt="" onError={(event) => { const image = event.currentTarget; if (selected.fallbackImage && image.src !== selected.fallbackImage) image.src = selected.fallbackImage; else image.style.visibility = "hidden"; }} />
               : <i className={s.detailIcon}>{selected.icon}</i>}
             <div>
               <b>{selected.group === 1 ? `Anaira ${selected.title}` : selected.title}</b>
