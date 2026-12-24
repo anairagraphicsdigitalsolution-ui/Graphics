@@ -226,7 +226,6 @@ export default function HomeAbout3D({
     >
       <div className={s.wrapInner}>
         <div className={s.copy}>
-          {eyebrow && <div className={s.eyebrow}>{eyebrow}</div>}
           <h2>{title}</h2>
           <p>{description}</p>
           <div className={s.actions}>
