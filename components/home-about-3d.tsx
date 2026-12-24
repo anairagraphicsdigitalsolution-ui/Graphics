@@ -15,6 +15,7 @@ type Props = {
   buttonText?: string;
   buttonHref?: string;
   cardSettings?: Partial<Record<CardKey, { image?: string; size?: string }>>;
+  showInfoCard?: boolean;
 };
 type Item = { id: string; title: string; description: string; slug: string; icon: string; image?: string; group: 0 | 1 };
 
@@ -39,7 +40,7 @@ const serviceKeys: CardKey[] = ["branding","social","web","software","growth"];
 
 export default function HomeAbout3D({
   title, description, heroImage, buttonText="Know more about Anaira",
-  buttonHref="/about", cardSettings={},
+  buttonHref="/about", cardSettings={}, showInfoCard=true,
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -240,7 +241,7 @@ export default function HomeAbout3D({
             onPointerLeave={() => { tilt.current.x = 0; tilt.current.y = 0; }}
           >
             <div className={s.world} ref={worldRef}>
-              <img className={s.centerImage} src={heroImage} alt="Anaira featured creative image" />
+              <div className={s.globe} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} style={{ "--n": i } as React.CSSProperties} />)}</div>\n              <img className={s.logo} src="https://graphics.anairapos.in/anaira-logo.png" alt="Anaira logo" />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
@@ -250,7 +251,7 @@ export default function HomeAbout3D({
             <span><i />Our services</span>
             <span><i />Our software</span>
           </div>
-          <div className={s.detailCard} key={selected.id}>
+          {showInfoCard && <div className={s.detailCard} key={selected.id}>
             {selected.group === 0 && selected.image
               ? <img src={selected.image} alt="" />
               : <i className={s.detailIcon}>{selected.icon}</i>}
