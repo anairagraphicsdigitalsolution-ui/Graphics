@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import s from "./home-about-3d.module.css";
 
 type CardKey = "growth" | "branding" | "social" | "software" | "web";
@@ -41,7 +41,7 @@ const tiles = [
   ["Support","Reliable & End-to-End Assistance"],
 ] as const;
 
-export default function HomeAbout3D({ eyebrow, title, description, heroImage, buttonText="Know more about Anaira", buttonHref="/about", cardSettings={} }: Props) {
+export default function HomeAbout3D({ eyebrow, title, description, buttonText="Know more about Anaira", buttonHref="/about", cardSettings={} }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
@@ -53,10 +53,6 @@ export default function HomeAbout3D({ eyebrow, title, description, heroImage, bu
   const pausedRef = useRef(false);
   const [selected, setSelected] = useState<Item>(serviceItems[0]);
   const [paused, setPaused] = useState(false);
-  const items = useMemo(() => [
-    ...serviceItems.map((item, i) => ({...item, image: cardSettings[(["branding","social","web","software","growth"] as CardKey[])[i]]?.image || item.image})),
-    ...softwareItems,
-  ], [cardSettings]);
   const choose = useCallback((item: Item, index: number) => {
     setSelected(item);
     const list = item.group === 0 ? serviceItems : softwareItems;
