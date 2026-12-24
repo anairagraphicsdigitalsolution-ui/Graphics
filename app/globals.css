@@ -10754,3 +10754,34 @@ input,select,textarea,button{max-width:100%}
  .about-premium .ana-about3d-services strong{font-size:14px!important}
  .about-premium .ana-about3d-services small{font-size:9px!important}
 }
+
+
+/* About 3D hero composition refinement */
+.about-premium .ana-about3d{padding-top:clamp(38px,4.2vw,68px);background:radial-gradient(ellipse at 74% 42%,rgba(226,188,96,.22),transparent 36%),linear-gradient(135deg,#fbf7ed,#f0e7d6 55%,#e8deca)!important}
+.about-premium .ana-about3d-inner{max-width:1460px;min-height:660px;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(28px,3vw,52px)}
+.about-premium .ana-about3d-copy{padding:clamp(22px,2.6vw,38px);border:1px solid rgba(190,153,79,.42);border-radius:8px;background:linear-gradient(145deg,rgba(255,253,246,.94),rgba(239,231,215,.84));box-shadow:0 5px 0 rgba(177,139,62,.2),0 22px 44px rgba(29,53,37,.13),inset 0 1px #fff}
+.about-premium .ana-about3d-visual{height:630px;filter:drop-shadow(0 20px 24px rgba(16,45,29,.12))}
+.about-premium .ana-about3d-scene{width:min(100%,720px);height:600px}
+.about-premium .ana-about3d-glow{width:68%;height:62%;background:radial-gradient(ellipse,rgba(239,197,91,.32),rgba(201,150,40,.12) 42%,transparent 72%);filter:blur(30px)}
+.about-premium .ana-about3d-orbit.orbit-a{width:88%;height:42%;border-color:rgba(197,148,49,.62)}
+.about-premium .ana-about3d-orbit.orbit-b{width:78%;height:58%;border-color:rgba(7,75,49,.3)}
+.about-premium .ana-about3d-orbit.orbit-c{width:68%;height:70%;border-color:rgba(197,148,49,.5)}
+.about-premium .ana-about3d-float{width:176px;min-height:112px;padding:10px 11px;border:1px solid #d8b65f;border-radius:10px;background:linear-gradient(145deg,#fffef9,#f1e7d2);box-shadow:0 3px 0 #b79855,0 12px 20px rgba(23,49,33,.16),0 22px 35px rgba(23,49,33,.10),inset 0 1px #fff;backdrop-filter:blur(10px)}
+.about-premium .ana-about3d-float:before{inset:4px;border:1px solid rgba(188,145,54,.35)}
+.about-premium .ana-about3d-float header{font-size:8px;color:#67470e;letter-spacing:.12em}
+.about-premium .ana-about3d-card-image{height:58px;border-radius:5px;border-color:#c59a43;box-shadow:inset 0 1px 5px rgba(0,0,0,.2),0 3px 8px rgba(0,30,20,.2)}
+.about-premium .ana-about3d-float.branding{left:1%;top:17%;transform:translateZ(58px) rotateY(8deg) rotateZ(-2deg)}
+.about-premium .ana-about3d-float.growth{left:calc(50% - 88px);top:0;transform:translateZ(68px) rotateX(5deg)}
+.about-premium .ana-about3d-float.social{right:1%;top:17%;transform:translateZ(58px) rotateY(-8deg) rotateZ(2deg)}
+.about-premium .ana-about3d-float.software{left:2%;top:61%;transform:translateZ(58px) rotateY(7deg) rotateZ(1deg)}
+.about-premium .ana-about3d-float.web{right:2%;top:61%;transform:translateZ(58px) rotateY(-7deg) rotateZ(-1deg)}
+.about-premium .ana-about3d-emblem{left:50%;top:43%;width:204px;height:204px;transform:translate(-50%,-50%) translateZ(92px);border:4px solid #e6bd57;box-shadow:0 0 0 7px rgba(220,178,78,.2),0 0 0 13px rgba(220,178,78,.09),0 0 36px rgba(211,164,57,.48),inset 0 0 30px rgba(232,185,73,.28),0 25px 34px rgba(0,29,20,.3)}
+.about-premium .ana-about3d-laptop{right:12%;bottom:4%;width:170px;transform:translateZ(70px) rotateY(-12deg) rotateX(4deg)}
+.about-premium .ana-about3d-phone{right:37%;bottom:10%;transform:translateZ(100px) rotateY(-12deg) rotateZ(6deg)}
+.about-premium .ana-about3d-pos{left:17%;bottom:4%;transform:translateZ(88px) rotateY(12deg) rotateX(4deg)}
+.about-premium .ana-about3d-pedestal{left:50%;top:67%;width:48%;height:72px;transform:translate(-50%,-50%) rotateX(68deg) translateZ(-28px);background:linear-gradient(180deg,#f8e6a3 0%,#c89432 12%,#0a5638 22%,#04301f 72%,#d7a63f 82%,#fff0b1 88%,#80520e 96%);box-shadow:0 13px 22px rgba(12,43,28,.2),0 0 22px rgba(222,177,70,.35),inset 0 5px 10px rgba(255,244,191,.65);padding-top:25px;font-size:7px}
+.about-premium .ana-about3d-years{right:0;bottom:1%;min-width:170px;border-radius:5px;box-shadow:0 4px 0 #7a5b24,0 15px 26px rgba(16,44,29,.22),inset 0 1px rgba(255,255,255,.2)}
+.about-premium .ana-about3d-services{margin-top:0!important;padding-top:24px!important;padding-bottom:26px!important;border-radius:0!important}
+@media(max-width:1100px){.about-premium .ana-about3d-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}.about-premium .ana-about3d-visual{height:560px}.about-premium .ana-about3d-scene{transform:scale(.88) rotateX(var(--rx)) rotateY(var(--ry))}.about-premium .ana-about3d-float{width:154px;min-height:100px}.about-premium .ana-about3d-emblem{width:178px;height:178px}}
+@media(max-width:760px){.about-premium .ana-about3d-inner{grid-template-columns:1fr;min-height:0}.about-premium .ana-about3d-visual{height:500px;overflow:visible}.about-premium .ana-about3d-scene{transform:scale(.78)!important;transform-origin:center center}.about-premium .ana-about3d-float{width:145px;min-height:94px}.about-premium .ana-about3d-float.software,.about-premium .ana-about3d-float.web{top:63%}.about-premium .ana-about3d-emblem{width:164px;height:164px}.about-premium .ana-about3d-laptop{right:8%;bottom:0}.about-premium .ana-about3d-pos{left:8%;bottom:0}.about-premium .ana-about3d-pedestal{top:72%;width:55%;height:58px}.about-premium .ana-about3d-years{right:0;bottom:0;min-width:138px;padding:9px 11px}}
+@media(max-width:430px){.about-premium .ana-about3d-visual{height:420px}.about-premium .ana-about3d-scene{transform:scale(.62)!important}.about-premium .ana-about3d-float{width:138px}.about-premium .ana-about3d-years{display:none}}
