@@ -39,7 +39,7 @@ const softwareItems: Item[] = [
 const serviceKeys: CardKey[] = ["branding","social","web","software","growth"];
 
 export default function HomeAbout3D({
-  title, description, buttonText="Know more about Anaira",
+  title, description, heroImage, buttonText="Know more about Anaira",
   buttonHref="/about", cardSettings={}, showInfoCard=true,
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -243,8 +243,7 @@ export default function HomeAbout3D({
             onPointerLeave={() => { tilt.current.x = 0; tilt.current.y = 0; }}
           >
             <div className={s.world} ref={worldRef}>
-              <div className={s.globe} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} style={{ "--n": i } as React.CSSProperties} />)}</div>
-              <img className={s.logo} src="/anaira-logo.png" alt="Anaira logo" />
+              <img className={s.centerImage} src={heroImage || "/images/homepage/anaira-workspace.jpg"} alt="Anaira creative workspace" draggable={false} />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
