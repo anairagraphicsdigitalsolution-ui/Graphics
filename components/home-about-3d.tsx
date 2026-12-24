@@ -260,7 +260,7 @@ export default function HomeAbout3D({
               <span>{selected.description}</span>
               <Link href={selected.group === 1 ? `/projects/anaira-${selected.slug}` : `/${selected.slug}`}>View details</Link>
             </div>
-          </div>
+          </div>}
         </div>
       </div>
 
