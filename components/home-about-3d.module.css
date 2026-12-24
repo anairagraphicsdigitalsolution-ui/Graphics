@@ -1,8 +1,8 @@
-.wrap{--g:#f3c968;--c:#fbf3dd;--m:#b9d3c6;position:relative;overflow:hidden;padding:56px 5vw;background:radial-gradient(circle at 72% 45%,#0f6347,#052a1d 45%,#02140e);color:var(--c);font-family:'DM Sans',sans-serif}
+.wrap{width:100%;min-width:0;--g:#f3c968;--c:#fbf3dd;--m:#b9d3c6;position:relative;overflow:hidden;padding:56px 5vw;background:radial-gradient(circle at 72% 45%,#0f6347,#052a1d 45%,#02140e);color:var(--c);font-family:'DM Sans',sans-serif}
 .wrap *{box-sizing:border-box}
 .wrap:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 1.6px),radial-gradient(#f3c968aa 1px,transparent 1.8px);background-size:97px 89px,163px 151px;animation:twinkle 5s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.1}to{opacity:.4}}
-.wrapInner{position:relative;max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:30px;align-items:center}
+.wrapInner{position:relative;width:100%;min-width:0;max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:30px;align-items:center}
 .copy h2{font:800 clamp(34px,4.4vw,58px)/1.08 Manrope,sans-serif;margin:0 0 16px;color:var(--c)}
 .copy p{color:var(--m);line-height:1.65;margin:0 0 20px}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.17em;color:var(--g);margin-bottom:12px}
@@ -10,12 +10,12 @@
 .buttonPrimary{background:var(--g);color:#14261c;box-shadow:0 5px 0 #8a661c}
 .stats{display:flex;gap:28px;margin-top:20px;font-size:12px;color:var(--m)}
 .stats b{display:block;font:800 28px Manrope,sans-serif;color:var(--g)}
-.showcase{position:relative;min-width:0}
+.showcase{position:relative;width:100%;min-width:0}
 .stage{position:relative;height:420px;perspective:1100px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .stage:active{cursor:grabbing}
 .world{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d;transition:transform .25s ease-out}
 .world>*{position:absolute;left:0;top:0}
-.globe{width:130px;height:130px;margin:-65px;border-radius:50%;transform-style:preserve-3d;animation:globeSpin 18s linear infinite;pointer-events:none}.globe i{position:absolute;inset:0;border:1px solid #f3c96877;border-radius:50%;transform:rotateY(calc(var(--n)*36deg))}@keyframes globeSpin{to{transform:rotateX(-12deg) rotateY(360deg)}}.logo{width:92px;height:92px;margin:-46px;border-radius:50%;background:var(--c);object-fit:contain;padding:8px;box-shadow:0 0 60px #f3c968aa;z-index:2;pointer-events:none;user-select:none}
+.centerImage{width:130px;height:130px;margin:-65px;border-radius:50%;background:var(--c);object-fit:contain;padding:8px;border:1px solid #f3c968aa;box-shadow:0 0 0 8px #f3c96818,0 0 60px #f3c96888;z-index:2;pointer-events:none;user-select:none}
 .orbitButton{cursor:pointer;white-space:nowrap;padding:9px 14px;border-radius:30px;border:1px solid var(--g);font:600 13px 'DM Sans',sans-serif;background:#0d4a35;color:var(--c);box-shadow:0 5px 14px #0008;transform-style:preserve-3d;transition:background .2s,color .2s,box-shadow .2s;backface-visibility:visible}
 .softwareButton{background:var(--c);color:#14261c}
 .orbitButton[aria-pressed=true]{background:var(--g);color:#14261c;box-shadow:0 0 0 4px #f3c96855,0 0 30px var(--g)}
