@@ -10252,3 +10252,94 @@ input,select,textarea,button{max-width:100%}
 .ana-dropdown-panel{top:calc(100% + 2px);z-index:20}
 .ana-dropdown-panel:before{top:-12px;height:12px}
 @media(max-width:700px){.ana-3d-header{padding:5px 0 12px}.ana-topline{font-size:7px;letter-spacing:.08em}.ana-topline-inner{width:calc(100% - 28px);min-height:25px;gap:8px}.ana-topline-inner span{white-space:normal}}
+
+
+/* Premium 3D depth treatment for Start a Project enquiry modal */
+.project-modal-backdrop{
+  perspective:1600px;
+  background:radial-gradient(ellipse at 50% 42%,rgba(13,75,49,.38),rgba(1,10,7,.88) 72%);
+  backdrop-filter:blur(13px) saturate(.82);
+}
+.project-modal{
+  transform:translateY(14px) rotateX(2.2deg) scale(.975);
+  transform-origin:50% 20%;
+  border:1px solid #e5c77d;
+  border-radius:5px;
+  background:linear-gradient(145deg,#fffdf4 0%,#f2eddf 48%,#e9e1ce 100%);
+  box-shadow:0 42px 100px rgba(0,0,0,.62),0 16px 28px rgba(0,0,0,.28),0 2px 0 rgba(255,255,255,.95) inset,0 -5px 0 rgba(139,104,35,.16) inset;
+  animation:anaProjectModalEnter .42s cubic-bezier(.2,.8,.2,1) forwards;
+}
+@keyframes anaProjectModalEnter{
+  from{opacity:0;transform:translateY(28px) rotateX(8deg) scale(.94)}
+  to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}
+}
+.project-modal:before{
+  content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid rgba(173,137,63,.19);border-radius:2px;
+}
+.project-modal-close{
+  border-radius:8px;background:linear-gradient(145deg,#fffdf5,#e9e0ca);
+  box-shadow:0 3px 0 #bca873,0 6px 12px rgba(38,34,20,.13),inset 0 1px #fff;
+  transition:transform .2s,box-shadow .2s,background .2s;
+}
+.project-modal-close:hover{transform:translateY(-2px) rotate(4deg);box-shadow:0 5px 0 #bca873,0 10px 18px rgba(38,34,20,.2)}
+.project-choice{
+  border:1px solid #d4c293;border-radius:3px;
+  background:linear-gradient(145deg,#fffef9,#f1eddf);
+  box-shadow:0 5px 0 rgba(143,116,57,.18),0 11px 20px rgba(28,43,31,.08),inset 0 1px #fff;
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.project-choice:hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(143,116,57,.16),0 17px 26px rgba(28,43,31,.14),inset 0 1px #fff}
+.project-choice a{
+  border:1px solid rgba(23,65,43,.08);border-radius:2px;
+  background:linear-gradient(110deg,#f2f3eb,#e6ebdf);
+  box-shadow:0 2px 0 rgba(23,65,43,.10);
+  transition:transform .18s,box-shadow .18s,background .18s;
+}
+.project-choice a:hover{transform:translateY(-2px);background:#fffdf4;box-shadow:0 4px 9px rgba(23,65,43,.12)}
+.project-vyapar-cta{
+  position:relative;overflow:hidden;
+  border:1px solid #d6b45c!important;border-radius:3px;
+  background:linear-gradient(115deg,#062b1c,#14563a 58%,#073321)!important;
+  box-shadow:0 5px 0 #7c6025,0 12px 22px rgba(13,49,32,.2),inset 0 1px rgba(255,255,255,.18);
+  transition:transform .2s,box-shadow .2s;
+}
+.project-vyapar-cta:after{
+  content:"";position:absolute;top:-80%;left:-35%;width:28%;height:260%;
+  transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);
+  transition:left .55s ease;pointer-events:none;
+}
+.project-vyapar-cta:hover{transform:translateY(-3px);box-shadow:0 8px 0 #7c6025,0 17px 28px rgba(13,49,32,.25),inset 0 1px rgba(255,255,255,.2)}
+.project-vyapar-cta:hover:after{left:120%}
+.project-vyapar-cta>b{
+  border:1px solid #ffdf91;border-radius:2px;
+  background:linear-gradient(145deg,#ffe8a5,#dcae43);
+  box-shadow:0 3px 0 #916b24,0 6px 12px rgba(0,0,0,.2),inset 0 1px #fff;
+}
+.project-modal-form{
+  border:1px solid #d5c18d;border-radius:3px;
+  background:linear-gradient(145deg,#f0ead9,#e5ddc8);
+  box-shadow:0 5px 0 rgba(145,117,58,.15),0 12px 22px rgba(36,43,31,.08),inset 0 1px rgba(255,255,255,.8);
+}
+.project-modal-form input,.project-modal-form select,.project-modal-form textarea{
+  border:1px solid #cfc29e;border-radius:2px;
+  background:linear-gradient(145deg,#fffefa,#f7f3e8);
+  box-shadow:0 2px 0 rgba(105,91,57,.10),inset 0 1px 3px rgba(40,34,20,.045);
+  transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+.project-modal-form input:focus,.project-modal-form select:focus,.project-modal-form textarea:focus{
+  border-color:#b18b37;box-shadow:0 0 0 3px rgba(193,153,65,.15),0 3px 8px rgba(32,51,36,.1);transform:translateY(-1px);
+}
+.project-modal-form>button{
+  border:1px solid #d8b85f!important;border-radius:2px;
+  background:linear-gradient(110deg,#052b1c,#0d4b31)!important;
+  box-shadow:0 5px 0 #73561e,0 11px 20px rgba(8,42,27,.2),inset 0 1px rgba(255,255,255,.18);
+  transition:transform .2s,box-shadow .2s;
+}
+.project-modal-form>button:hover{transform:translateY(-3px);box-shadow:0 8px 0 #73561e,0 16px 25px rgba(8,42,27,.25),inset 0 1px rgba(255,255,255,.18)}
+@media(max-width:650px){
+ .project-modal{transform:none;animation:anaProjectModalMobile .3s ease both;max-height:94dvh;border-radius:4px}
+ @keyframes anaProjectModalMobile{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .project-modal,.project-choice,.project-choice a,.project-vyapar-cta,.project-modal-form>button{animation:none!important;transition:none!important;transform:none!important}
+}
