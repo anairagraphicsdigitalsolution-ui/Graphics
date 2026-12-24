@@ -10399,3 +10399,96 @@ input,select,textarea,button{max-width:100%}
   .ana-topline-inner span{font-size:7px;letter-spacing:.075em;white-space:normal}
   .ana-header-shell{width:calc(100% - 28px);margin-top:10px}
 }
+
+
+/* Vyapar partner banner — premium dimensional emerald + champagne gold */
+.vyapar-page .page-hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background-color:#062d1f;
+  border-top:1px solid rgba(242,220,164,.8);
+  border-bottom:1px solid rgba(211,174,82,.75);
+  box-shadow:0 12px 28px rgba(4,24,16,.18),0 2px 0 rgba(255,255,255,.28) inset,0 -4px 0 rgba(0,0,0,.12) inset;
+}
+.vyapar-page .page-hero:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 16% 0%,rgba(224,190,104,.18),transparent 36%),
+    linear-gradient(115deg,rgba(255,255,255,.09),transparent 28%,transparent 72%,rgba(224,190,104,.10));
+}
+.vyapar-page .page-hero:after{
+  content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,244,205,.9),#d9b45e,rgba(255,244,205,.7),transparent);
+  box-shadow:0 2px 12px rgba(230,195,112,.35);
+}
+.vyapar-page .page-hero .container{
+  position:relative;z-index:1;
+  text-shadow:0 2px 12px rgba(0,0,0,.22);
+}
+.vyapar-page .page-hero .eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 12px;margin-bottom:14px;
+  border:1px solid rgba(237,205,128,.55);border-radius:3px;
+  background:linear-gradient(145deg,rgba(3,30,20,.72),rgba(11,68,44,.55));
+  box-shadow:0 3px 0 rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.15);
+  letter-spacing:.16em;
+}
+.vyapar-page .page-hero h1{
+  text-shadow:0 3px 0 rgba(0,0,0,.12),0 10px 24px rgba(0,0,0,.22);
+}
+.vyapar-page .page-hero p{
+  text-shadow:0 2px 8px rgba(0,0,0,.24);
+}
+.vyapar-intro{
+  position:relative;
+  background:linear-gradient(180deg,#eee6d5 0%,#faf6ed 100%);
+  border-bottom:1px solid rgba(184,151,81,.34);
+  box-shadow:0 8px 22px rgba(37,43,29,.06) inset;
+}
+.vyapar-intro-grid>div:first-child{
+  position:relative;
+}
+.vyapar-intro-grid>div:first-child h2{
+  text-shadow:0 2px 0 rgba(255,255,255,.65),0 5px 15px rgba(25,48,34,.08);
+}
+.vyapar-brand-card{
+  position:relative;
+  transform:perspective(1100px) rotateY(-3deg) rotateX(1deg);
+  transform-style:preserve-3d;
+  border:1px solid rgba(213,177,83,.9)!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,#fffdf6 0%,#eee5d1 100%);
+  box-shadow:0 8px 0 #b59a5e,0 18px 34px rgba(24,43,31,.18),0 2px 0 #fff inset!important;
+  transition:transform .28s ease,box-shadow .28s ease;
+}
+.vyapar-brand-card:hover{
+  transform:perspective(1100px) rotateY(0) rotateX(0) translateY(-5px);
+  box-shadow:0 10px 0 #b59a5e,0 25px 42px rgba(24,43,31,.22),0 2px 0 #fff inset!important;
+}
+.vyapar-proof span{
+  border:1px solid rgba(190,162,103,.4);
+  border-radius:3px;
+  padding:8px 11px;
+  background:linear-gradient(145deg,#fffdf7,#e9e1cf);
+  box-shadow:0 3px 0 rgba(155,128,73,.16),0 7px 14px rgba(30,48,34,.06),inset 0 1px #fff;
+}
+.vyapar-actions .btn{
+  box-shadow:0 5px 0 #806021,0 12px 22px rgba(15,48,31,.18),inset 0 1px rgba(255,255,255,.28);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.vyapar-actions .btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 0 #806021,0 17px 28px rgba(15,48,31,.22),inset 0 1px rgba(255,255,255,.28);
+}
+.vyapar-call{
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.vyapar-call:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(22,49,34,.12)}
+@media(max-width:760px){
+ .vyapar-brand-card{transform:none}
+ .vyapar-brand-card:hover{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .vyapar-brand-card,.vyapar-actions .btn,.vyapar-call{transition:none!important;transform:none!important}
+}
