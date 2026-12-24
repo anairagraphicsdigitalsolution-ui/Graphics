@@ -43,6 +43,7 @@ const tiles = [
 
 export default function HomeAbout3D({ eyebrow, title, description, buttonText="Know more about Anaira", buttonHref="/about", cardSettings={} }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const statsRef = useRef<(HTMLElement | null)[]>([]);
   const worldRef = useRef<HTMLDivElement>(null);
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const dotsRef = useRef<(HTMLElement | null)[]>([]);
@@ -65,6 +66,27 @@ export default function HomeAbout3D({ eyebrow, title, description, buttonText="K
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
+
+  useEffect(() => {
+    const nodes = statsRef.current.filter(Boolean) as HTMLElement[];
+    if (!nodes.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      nodes.forEach((node) => {
+        const target = Number(node.dataset.count || 0);
+        const start = performance.now();
+        const tick = (now: number) => {
+          const progress = Math.min(1, (now - start) / 1400);
+          node.textContent = `${Math.round(target * progress)}+`;
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.35 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -147,15 +169,15 @@ export default function HomeAbout3D({ eyebrow, title, description, buttonText="K
   const onPointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{dragRef.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
   const renderButtons=(list:Item[],group:number,offset:number)=><>{list.map((item,index)=><button ref={el=>{buttonsRef.current[offset+index]=el;}} key={item.id} type="button" className={`${s.orbitButton} ${group===1?s.softwareButton:""}`} aria-pressed={selected.id===item.id} onClick={()=>choose(item,index)}>{item.icon} {item.title}</button>)}</>;
 
-  return <section className={s.wrap} aria-label="About Anaira">
+  return <section className={s.wrap} aria-label="About Anaira" onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>{setPaused(false);tiltRef.current.targetX=0;tiltRef.current.targetY=0;}}>
     <div className={s.wrapInner}>
       <div className={s.copy}>
         {eyebrow && <div className={s.eyebrow}>{eyebrow}</div>}
         <h2>{title}</h2><p>{description}</p>
         <div className={s.actions}><Link className={s.buttonPrimary} href={buttonHref}>{buttonText}</Link><Link className={s.buttonSecondary} href="/contact">Start a project</Link></div>
-        <div className={s.stats}><div><b>13+</b>Years of experience</div><div><b>500+</b>Projects delivered</div><div><b>300+</b>Happy clients</div></div>
+        <div className={s.stats}><div><b ref={el=>{statsRef.current[0]=el;}} data-count="13">13+</b>Years of experience</div><div><b ref={el=>{statsRef.current[1]=el;}} data-count="500">500+</b>Projects delivered</div><div><b ref={el=>{statsRef.current[2]=el;}} data-count="300">300+</b>Happy clients</div></div>
       </div>
-      <div className={s.showcase} onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>{setPaused(false);tiltRef.current.targetX=0;tiltRef.current.targetY=0;}} onFocusCapture={()=>setPaused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setPaused(false);}}>
+      <div className={s.showcase} onFocusCapture={()=>setPaused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setPaused(false);}}>
         <div className={s.stage} ref={stageRef} onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           <div className={s.world} ref={worldRef}>
             <div className={s.globe} aria-hidden="true">{Array.from({length:5},(_,i)=><i key={i} style={{"--n":i} as React.CSSProperties}/>)}</div>
