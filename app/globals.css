@@ -10163,3 +10163,36 @@ input,select,textarea,button{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .ana-about3d-design-orbit{animation:none!important}
 }
+
+
+/* Anaira premium 3D glass header */
+.ana-topbar{position:relative;z-index:61}
+.ana-3d-header{position:sticky;top:0;z-index:60;padding:12px 0 17px;background:linear-gradient(180deg,#062719 0%,rgba(6,39,25,.96) 100%);border-bottom:1px solid #e7a92745;perspective:1400px}
+.ana-header-shell{position:relative;padding:0!important}
+.ana-header-row{position:relative;display:flex;align-items:center;gap:clamp(16px,2vw,30px);min-height:88px;padding:12px 20px;border:1px solid #e7a92778;border-radius:19px;background:linear-gradient(112deg,rgba(4,29,19,.98),rgba(13,66,44,.97) 54%,rgba(4,31,21,.98));box-shadow:0 18px 42px #0007,0 2px 0 #fff2 inset,0 -1px 0 #e7a92722 inset;transform-style:preserve-3d;transition:transform .18s ease,box-shadow .2s ease}
+.ana-header-row:before{content:"";position:absolute;inset:1px;border-radius:18px;pointer-events:none;background:linear-gradient(125deg,#ffffff13,transparent 30%,transparent 70%,#f3c96812)}
+.ana-header-row:after{content:"";position:absolute;left:8%;right:8%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,#fff,#f3c968,transparent);pointer-events:none}
+.ana-brand{position:relative;z-index:1;display:flex!important;flex:0 0 205px;align-items:center;gap:11px;width:auto!important;height:auto!important;min-width:0;color:#fbf3dd;letter-spacing:0!important;text-decoration:none}
+.ana-brand-mark{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;padding:4px;border-radius:14px;background:#fbf3dd;border:1px solid #f3c968;box-shadow:0 5px 0 #936b20,0 10px 24px #0006,0 0 22px #f3c96835}
+.ana-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.ana-brand-copy{display:flex;flex-direction:column;gap:5px;white-space:nowrap}
+.ana-brand-copy strong{font:800 15px/1.05 Manrope,sans-serif;letter-spacing:.01em;color:#fff8e8}
+.ana-brand-copy small{font:800 8px/1 DM Sans,sans-serif;letter-spacing:.18em;color:#f0c66b}
+.ana-desktop-nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(3px,.55vw,9px);flex:1;min-width:0}
+.ana-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px clamp(7px,.8vw,13px);border:1px solid transparent;border-radius:10px;background:transparent;color:#e8eee8;font:700 10px/1.2 DM Sans,sans-serif;letter-spacing:.035em;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.ana-nav-link:hover,.ana-nav-dropdown.is-open>.ana-nav-link{color:#f3c968;border-color:#f3c96875;background:linear-gradient(145deg,#ffffff15,#ffffff05);box-shadow:0 7px 18px #0005,inset 0 1px #fff2;transform:translateY(-2px)}
+.ana-nav-dropdown{position:relative}
+.ana-dropdown-panel{position:absolute;top:calc(100% + 13px);left:0;display:none;width:245px;padding:9px;border:1px solid #f3c96880;border-radius:14px;background:linear-gradient(145deg,#10462f,#041b12);box-shadow:0 22px 45px #000b;transform:translateZ(30px)}
+.ana-dropdown-panel:before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.ana-nav-dropdown:hover .ana-dropdown-panel,.ana-nav-dropdown:focus-within .ana-dropdown-panel,.ana-nav-dropdown.is-open .ana-dropdown-panel{display:grid;gap:3px}
+.ana-dropdown-panel a{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:9px;color:#eaf0e9;font-size:11px;font-weight:600;transition:background .18s,color .18s,transform .18s}
+.ana-dropdown-panel a b{color:#e9b94d}
+.ana-dropdown-panel a:hover{background:#ffffff12;color:#f3c968;transform:translateX(3px)}
+.ana-header-cta{position:relative;z-index:2;flex:0 0 auto}
+.ana-header-cta .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:13px 17px;border:1px solid #ffe39b;border-radius:11px;background:linear-gradient(135deg,#ffe18c,#e5b342);color:#14291c;font-size:10px;letter-spacing:.055em;white-space:nowrap;box-shadow:0 5px 0 #8c641e,0 12px 23px #0006,inset 0 1px #fff9;transition:transform .2s,box-shadow .2s}
+.ana-header-cta .nav-cta:hover{transform:translateY(-3px);box-shadow:0 8px 0 #8c641e,0 17px 28px #0007,inset 0 1px #fff9}
+.ana-mobile-toggle,.ana-mobile-menu{display:none}
+@media(max-width:1250px){.ana-header-row{gap:12px;padding:10px 14px}.ana-brand{flex-basis:180px}.ana-brand-mark{width:50px;height:50px;flex-basis:50px}.ana-brand-copy strong{font-size:13px}.ana-nav-link{font-size:9px;padding:9px 7px}.ana-header-cta .nav-cta{padding:11px 12px;font-size:9px}}
+@media(max-width:980px){.ana-3d-header{padding:9px 0 12px}.ana-header-row{min-height:76px}.ana-desktop-nav,.ana-header-cta{display:none}.ana-mobile-toggle{display:block;margin-left:auto;position:relative;z-index:3;border:1px solid #f3c96880;border-radius:11px;background:#ffffff0b}.ana-mobile-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 10px);padding:18px;border:1px solid #f3c96870;border-radius:16px;background:linear-gradient(145deg,#0d432e,#041b12);box-shadow:0 22px 50px #000b}.ana-mobile-menu.is-open{display:block}.ana-mobile-menu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ana-mobile-menu nav a{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid #f3c96835;border-radius:9px;color:#edf2eb;font-size:11px}.ana-mobile-menu nav a span{color:#e8b84c;font-size:9px}.ana-mobile-menu nav a b{margin-left:auto;color:#e8b84c}.ana-mobile-menu .mobile-menu-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:13px;color:#f3c968;font-size:10px;letter-spacing:.12em}.ana-mobile-menu .mobile-menu-head small{color:#b9cbbd;font-size:8px}.ana-mobile-menu .mobile-menu-contact{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.ana-mobile-menu .mobile-menu-contact a{color:#f3c968;font-size:11px;font-weight:700}}
+@media(max-width:560px){.ana-header-row{min-height:68px;padding:8px 10px;border-radius:14px}.ana-brand{gap:9px}.ana-brand-mark{width:44px;height:44px;flex-basis:44px;border-radius:11px}.ana-brand-copy strong{font-size:12px}.ana-brand-copy small{font-size:7px}.ana-mobile-menu{padding:13px}.ana-mobile-menu nav{grid-template-columns:1fr 1fr}.ana-mobile-menu .mobile-menu-head{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){.ana-header-row,.ana-nav-link,.ana-header-cta .nav-cta{transition:none}}
