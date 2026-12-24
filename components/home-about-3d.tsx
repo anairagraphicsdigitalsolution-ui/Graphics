@@ -55,6 +55,7 @@ export default function HomeAbout3D({
   const hold = useRef(false);
   const tour = useRef<[number, number]>([0, 0]);
   const auto = useRef(true);
+  const [imageFailed, setImageFailed] = useState(false);
   const [selected, setSelected] = useState<Item>(() => ({
     ...serviceItems[0],
     image: cardSettings.branding?.image || serviceItems[0].image,
@@ -75,9 +76,10 @@ export default function HomeAbout3D({
     selectedButtonRef.current = nextButton;
     nextButton?.setAttribute("aria-pressed", "true");
     setSelected(item);
+    setImageFailed(false);
     const full = Math.PI * 2;
     const current = angles.current[group];
-    const destination = -index * full / list.length;
+    const destination = Math.PI / 2 - index * full / list.length;
     targets.current[group] = current + (((destination - current) % full + full * 1.5) % full) - Math.PI;
     tour.current = [group, index];
   }, [services]);
@@ -243,7 +245,7 @@ export default function HomeAbout3D({
             onPointerLeave={() => { tilt.current.x = 0; tilt.current.y = 0; }}
           >
             <div className={s.world} ref={worldRef}>
-              <img className={s.centerImage} src={heroImage || "/anaira-logo.png"} alt="Anaira" draggable={false} />
+              <img className={s.centerImage} src={heroImage || "/anaira-logo.png"} alt="Anaira" draggable={false} onError={(event) => { const image = event.currentTarget; if (!image.src.endsWith("/anaira-logo.png")) image.src = "/anaira-logo.png"; else image.style.visibility = "hidden"; }} />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
@@ -254,8 +256,8 @@ export default function HomeAbout3D({
             <span><i />Our software</span>
           </div>
           {showInfoCard && <div className={s.detailCard} key={selected.id}>
-            {selected.group === 0 && selected.image
-              ? <img src={selected.image} alt="" onError={(event) => { const image = event.currentTarget; if (selected.fallbackImage && image.src !== selected.fallbackImage) image.src = selected.fallbackImage; else image.style.visibility = "hidden"; }} />
+            {selected.group === 0 && selected.image && !imageFailed
+              ? <img src={selected.image} alt="" onError={() => setImageFailed(true)} />
               : <i className={s.detailIcon}>{selected.icon}</i>}
             <div>
               <b>{selected.group === 1 ? `Anaira ${selected.title}` : selected.title}</b>
