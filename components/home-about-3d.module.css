@@ -4,7 +4,7 @@
 @keyframes twinkle{from{opacity:.1}to{opacity:.4}}
 .wrapInner{position:relative;max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:30px;align-items:center}
 .copy h2{font:800 clamp(34px,4.4vw,58px)/1.08 Manrope,sans-serif;margin:0 0 16px;color:var(--c)}
-.copy p{color:var(--m);line-height:1.65;margin:0 0 20px;max-width:490px}
+.copy p{color:var(--m);line-height:1.65;margin:0 0 20px}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.17em;color:var(--g);margin-bottom:12px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .buttonPrimary,.buttonSecondary{display:inline-block;margin:0 8px 10px 0;padding:12px 19px;border-radius:10px;border:1px solid var(--g);text-decoration:none;color:var(--g);font-size:13px;font-weight:600}
