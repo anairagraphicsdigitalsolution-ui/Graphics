@@ -10715,3 +10715,42 @@ input,select,textarea,button{max-width:100%}
 .about-premium .about-final-cta a{padding:14px 20px;border:1px solid #f0d28a;border-radius:3px;background:linear-gradient(145deg,#ffe8a2,#d6aa49);box-shadow:0 4px 0 #8b692b,0 10px 18px rgba(0,0,0,.24),inset 0 1px #fff}
 @media(max-width:760px){.about-premium .ana-about3d-copy{transform:none;padding:18px 14px}.about-premium .about-story-visual{transform:none}.about-premium .about-proof-grid>div{padding:13px}.about-premium .about-mission-grid article{padding:20px 16px}.about-premium .about-final-cta>.container{padding:22px 16px}}
 @media(prefers-reduced-motion:reduce){.about-premium .about-proof-grid>div,.about-premium .about-mission-grid article,.about-premium .about-value-grid article,.about-premium .about-timeline article{transition:none!important;transform:none!important}}
+
+
+/* About services strip — fix low-contrast labels and icons */
+.about-premium .ana-about3d-services{
+  background:linear-gradient(180deg,#fffdf7 0%,#eee5d3 100%)!important;
+  border:1px solid #c5a45f!important;
+  box-shadow:0 5px 0 #a98a4d,0 14px 28px rgba(29,47,32,.16),inset 0 1px #fff!important;
+}
+.about-premium .ana-about3d-services>div{
+  min-width:0;
+  border-right:1px solid rgba(139,105,43,.65)!important;
+}
+.about-premium .ana-about3d-services>div:last-child{border-right:0!important}
+.about-premium .ana-about3d-services b{
+  color:#a87513!important;
+  text-shadow:0 1px 0 #fff,0 2px 5px rgba(105,75,23,.18);
+  font-weight:900;
+}
+.about-premium .ana-about3d-services span,
+.about-premium .ana-about3d-services strong{
+  color:#073b29!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+.about-premium .ana-about3d-services strong{
+  display:block;font-size:16px!important;font-weight:800!important;line-height:1.25;
+}
+.about-premium .ana-about3d-services small{
+  display:block;margin-top:4px;
+  color:#465c50!important;opacity:1!important;
+  font-size:10px!important;line-height:1.45!important;
+  font-weight:600!important;white-space:normal;
+}
+@media(max-width:700px){
+ .about-premium .ana-about3d-services{gap:12px 0}
+ .about-premium .ana-about3d-services>div{padding:8px 10px}
+ .about-premium .ana-about3d-services strong{font-size:14px!important}
+ .about-premium .ana-about3d-services small{font-size:9px!important}
+}
