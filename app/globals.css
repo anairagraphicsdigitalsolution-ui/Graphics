@@ -9891,6 +9891,10 @@ input,select,textarea,button{max-width:100%}
 @media(max-width:390px){.er-top h2{font-size:38px}.er-showcase{min-height:410px}.er-cards{gap:7px}.er-photo{height:88px}.er-card h3{font-size:13px}.er-card p{font-size:9px}.er-card-body{padding:8px}}
 @media(prefers-reduced-motion:reduce){.er-float{animation:none!important}.er-card,.er-photo img{transition:none!important}}
 .er-photo-num{position:absolute;left:13px;top:12px;z-index:1;color:#fff3d0;background:#0a2b20d9;border:1px solid #e9c76d;padding:5px 9px;border-radius:20px;font-size:9px;letter-spacing:.14em}.er-base-platform{position:absolute;z-index:3;left:13%;right:13%;bottom:12%;height:34px;border-radius:50%;background:radial-gradient(ellipse,#f3ca68 0,#9a661e 23%,#132c20 55%,transparent 70%);filter:drop-shadow(0 12px 13px #0008)}.er-orbit-caption{position:absolute;z-index:6;right:28px;bottom:32px;color:#e9cf91;font-size:8px;letter-spacing:.17em;text-align:right;line-height:1.7}@media(max-width:680px){.er-orbit-caption{right:19px;bottom:24px;font-size:7px}.er-base-platform{bottom:12%}}
+/* Expertise globe cards: keep every tile level and lift it forward on hover. */
+.er-showcase .er-float{transform:translateZ(0) rotate(0deg);transform-style:preserve-3d;transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s;cursor:pointer;}
+.er-showcase .er-float:hover,.er-showcase .er-float:focus-visible,.er-showcase .er-float:active{transform:translateZ(105px) scale(1.12) rotate(0deg);z-index:8;box-shadow:0 22px 42px #000b,0 0 24px #e9bd5c55;}
+
 
 
 /* Anaira portfolio sections — adapted from the supplied software portfolio HTML */
