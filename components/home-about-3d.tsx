@@ -112,7 +112,7 @@ export default function HomeAbout3D({
       const groups = [services, softwareItems];
       let dotIndex = 0;
       groups.forEach((list, k) => {
-        const radius = Math.min(k ? 330 : 200, half - (k ? 55 : 80));
+        const radius = Math.min(k ? 340 : 225, half - (k ? 55 : 80));
         const yOffset = k ? 75 : -65;
         const vertical = k ? 80 : 45;
         const count = k ? 70 : 48;
