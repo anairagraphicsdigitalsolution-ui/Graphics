@@ -57,11 +57,13 @@ export default function HomeAbout3D({
   const auto = useRef(true);
   const [selected, setSelected] = useState<Item>(() => ({
     ...serviceItems[0],
-    image: cardSettings.branding?.image || serviceItems[0].image,\n    fallbackImage: serviceItems[0].image,
+    image: cardSettings.branding?.image || serviceItems[0].image,
+    fallbackImage: serviceItems[0].image,
   }));
   const services = useMemo(() => serviceItems.map((item, i) => ({
     ...item,
-    image: cardSettings[serviceKeys[i]]?.image || item.image,\n    fallbackImage: item.image,
+    image: cardSettings[serviceKeys[i]]?.image || item.image,
+    fallbackImage: item.image,
   })), [cardSettings]);
 
   const choose = useCallback((group: 0 | 1, index: number) => {
