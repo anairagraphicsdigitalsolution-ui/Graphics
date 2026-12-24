@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const numbers = [
   { label: '+91 97365 80084', tel: '+919736580084', wa: '919736580084' },
@@ -17,7 +18,7 @@ export default function ProjectEnquiryModal() {
   }, [open]);
   return <>
     <button className="btn nav-cta" type="button" onClick={() => setOpen(true)}>Start a Project ↗</button>
-    {open && <div className="project-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+    {open && typeof document !== 'undefined' && createPortal(<div className="project-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
       <section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
         <button className="project-modal-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>×</button>
         <div className="eyebrow">LET’S CONNECT</div><h2 id="project-modal-title">How would you like to start?</h2>
@@ -40,6 +41,6 @@ export default function ProjectEnquiryModal() {
           
         </form>
       </section>
-    </div>}
+    </div>, document.body)}
   </>;
 }
