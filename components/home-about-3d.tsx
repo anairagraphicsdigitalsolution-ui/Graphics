@@ -243,8 +243,7 @@ export default function HomeAbout3D({
             onPointerLeave={() => { tilt.current.x = 0; tilt.current.y = 0; }}
           >
             <div className={s.world} ref={worldRef}>
-              <div className={s.globe} aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <i key={i} style={{ "--n": i } as React.CSSProperties} />)}</div>
-              <img className={s.logo} src="/anaira-logo.png" alt="Anaira logo" draggable={false} />
+              <img className={s.centerImage} src={heroImage || "/anaira-logo.png"} alt="Anaira" draggable={false} />
               {renderButtons(services, 0, 0)}
               {renderButtons(softwareItems, 1, services.length)}
               {Array.from({ length: 118 }, (_, i) => <i key={i} ref={node => { dotRefs.current[i] = node; }} className={s.particle} />)}
