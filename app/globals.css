@@ -9894,6 +9894,10 @@ input,select,textarea,button{max-width:100%}
 /* Expertise globe cards: keep every tile level and lift it forward on hover. */
 .er-showcase .er-float{transform:translateZ(0) rotate(0deg);transform-style:preserve-3d;transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s;cursor:pointer;}
 .er-showcase .er-float:hover,.er-showcase .er-float:focus-visible,.er-showcase .er-float:active{transform:translateZ(105px) scale(1.12) rotate(0deg);z-index:8;box-shadow:0 22px 42px #000b,0 0 24px #e9bd5c55;}
+/* On entering the globe scene, all four service tiles emerge toward the viewer together. */
+.er-showcase:hover .er-float{transform:translateZ(125px) scale(1.09) rotate(0deg);z-index:7;box-shadow:0 20px 38px #0009,0 0 20px #e9bd5c44;}
+.er-showcase:hover .er-float:hover,.er-showcase:hover .er-float:focus-visible{transform:translateZ(175px) scale(1.16) rotate(0deg);z-index:9;box-shadow:0 26px 48px #000b,0 0 28px #e9bd5c66;}
+@media(hover:none){.er-showcase:hover .er-float{transform:translateZ(0) scale(1) rotate(0deg);}}
 
 
 
