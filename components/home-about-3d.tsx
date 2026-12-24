@@ -44,7 +44,7 @@ const bottomTiles = [
 ] as const;
 
 export default function HomeAbout3D({
-  eyebrow, title, description, buttonText="Know more about Anaira",
+  title, description, buttonText="Know more about Anaira",
   buttonHref="/about", cardSettings={},
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
