@@ -13,7 +13,53 @@ export default function Admin(){const [session,setSession]=useState<any>(null);c
  async function saveProject(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase||!editing)return;setBusy(true);const data={...editing,technologies:typeof editing.technologies==='string'?(editing.technologies as any).split(',').map((x:string)=>x.trim()).filter(Boolean):editing.technologies};const {error}=await supabase.from('projects').upsert(data);setBusy(false);setNotice(error?.message||'Project saved.');if(!error){setEditing(null);load();}}
  async function deleteProject(id:string){if(!supabase||!confirm('Delete this project?'))return;const {error}=await supabase.from('projects').delete().eq('id',id);setNotice(error?.message||'Project deleted.');if(!error)load();}
  async function saveSettings(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;setBusy(true);const {error}=await supabase.from('site_settings').upsert({id:'main',value:settings});setBusy(false);setNotice(error?.message||'Website content saved.');}
- async function uploadImage(file:File){if(!supabase)return null;if(!file.type.startsWith('image/')){setNotice('Please choose an image file.');return null;}if(file.size>10*1024*1024){setNotice('Image must be 10 MB or smaller.');return null;}const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9.-]/g,'-');const path=`${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}-${safeName}`;const {error}=await supabase.storage.from('portfolio-media').upload(path,file,{upsert:false,cacheControl:'3600',contentType:file.type});if(error){setNotice(error.message.includes('Bucket not found')?'Storage bucket portfolio-media is missing. Run supabase/schema.sql; it creates the bucket and secure upload policies automatically.':error.message);return null;}const {data}=supabase.storage.from('portfolio-media').getPublicUrl(path);setNotice('Image uploaded directly to Supabase Storage.');return data.publicUrl;}
+ async function uploadImage(file:File){
+  if(!supabase)return null;
+  if(!file.type.startsWith('image/')){setNotice('Please choose an image file.');return null;}
+  if(file.size>10*1024*1024){setNotice('Image must be 10 MB or smaller.');return null;}
+
+  // Convert only static JPEG/PNG images. Keep GIF, SVG and existing WebP untouched
+  // so animation, vector content and already-optimized assets are not damaged.
+  let uploadFile=file;
+  let optimized=false;
+  if(file.type==='image/jpeg'||file.type==='image/png'){
+   try{
+    const bitmap=await createImageBitmap(file);
+    const maxDimension=1920;
+    const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+    const width=Math.max(1,Math.round(bitmap.width*scale));
+    const height=Math.max(1,Math.round(bitmap.height*scale));
+    const canvas=document.createElement('canvas');
+    canvas.width=width;
+    canvas.height=height;
+    const context=canvas.getContext('2d');
+    if(context){
+     context.drawImage(bitmap,0,0,width,height);
+     const webpBlob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/webp',0.78));
+     if(webpBlob&&webpBlob.size>0&&webpBlob.size<file.size){
+      const baseName=file.name.replace(/\.[^.]+$/,'').normalize('NFKD').replace(/[^a-zA-Z0-9.-]/g,'-');
+      uploadFile=new File([webpBlob],`${baseName}.webp`,{type:'image/webp',lastModified:file.lastModified});
+      optimized=true;
+     }
+    }
+    bitmap.close();
+   }catch{
+    // If browser decoding or WebP encoding is unavailable, safely upload the original.
+    uploadFile=file;
+    optimized=false;
+   }
+  }
+
+  const originalName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9.-]/g,'-');
+  const safeName=optimized?uploadFile.name:originalName;
+  const path=`${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}-${safeName}`;
+  const {error}=await supabase.storage.from('portfolio-media').upload(path,uploadFile,{upsert:false,cacheControl:'31536000',contentType:uploadFile.type});
+  if(error){setNotice(error.message.includes('Bucket not found')?'Storage bucket portfolio-media is missing. Run supabase/schema.sql; it creates the bucket and secure upload policies automatically.':error.message);return null;}
+  const {data}=supabase.storage.from('portfolio-media').getPublicUrl(path);
+  const saved=Math.max(0,Math.round((1-uploadFile.size/file.size)*100));
+  setNotice(optimized?`Image optimized to WebP (${saved}% smaller) and uploaded to Supabase Storage.`:'Image uploaded to Supabase Storage (original format preserved).');
+  return data.publicUrl;
+ }
  if(loading)return <div className="admin-wrap">Loading admin…</div>;
  if(!hasSupabase)return <div className="admin-wrap"><div className="admin-box"><h1>ANAIRA Admin CMS</h1><p className="notice">Supabase is not connected yet. Add your Supabase URL and anon key to Vercel Environment Variables and your local .env.local file, then run <b>supabase/schema.sql</b>. The SQL automatically creates the public portfolio-media bucket and admin-only upload/update/delete policies.</p><p>Once connected, sign in with the admin user you create in Supabase Authentication.</p><Link className="btn" href="/">Back to Website</Link></div></div>;
  if(!session)return <div className="admin-wrap"><form className="admin-box" onSubmit={login} style={{maxWidth:460}}><div className="eyebrow">ANAIRA CONTENT MANAGEMENT</div><h1 style={{margin:'10px 0 22px'}}>Admin Login</h1><p style={{color:'var(--muted)',fontSize:13}}>Sign in using the admin account created in Supabase Authentication. Images uploaded here go directly to the portfolio-media bucket in your Supabase project.</p><div className="field"><label>Email</label><input type="email" name="email" required/></div><div className="field" style={{marginTop:14}}><label>Password</label><input type="password" name="password" required/></div><button className="btn" style={{marginTop:18,width:'100%'}} disabled={busy}>{busy?'Signing in…':'Sign In'}</button>{notice&&<p>{notice}</p>}<p style={{marginTop:20}}><Link href="/">← Back to website</Link></p></form></div>;
