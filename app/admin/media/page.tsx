@@ -121,6 +121,29 @@ export default function AdminMediaLibraryPage() {
     setBusyPath('');
   }, []);
 
+  const downloadFile = useCallback(async (file: MediaFile) => {
+    setBusyPath(file.path);
+    setNotice('Preparing download: ' + file.name);
+    try {
+      const response = await fetch(file.url);
+      if (!response.ok) throw new Error('Image download failed (' + response.status + ').');
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = file.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      setNotice('Download started: ' + file.name);
+    } catch (error: any) {
+      setNotice('Download failed: ' + (error?.message || 'Unable to download image.'));
+    } finally {
+      setBusyPath('');
+    }
+  }, []);
+
   const copyUrl = useCallback(async (file: MediaFile) => {
     try {
       await navigator.clipboard.writeText(file.url);
@@ -160,7 +183,8 @@ export default function AdminMediaLibraryPage() {
             {file.references?.map(ref => <small key={ref.schema_name + ref.table_name + ref.column_name} style={{ display: 'block', color: '#66736b', overflowWrap: 'anywhere' }}>{ref.table_name}.{ref.column_name} · {ref.reference_count}</small>)}
             {file.scanError && <small style={{ color: '#a33' }}>{file.scanError}</small>}
             <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 12 }}>
-              <button className="filter" onClick={() => void copyUrl(file)}>Copy URL to replace</button>
+              <button className="filter" disabled={busyPath === file.path} onClick={() => void downloadFile(file)}>{busyPath === file.path ? 'Working…' : 'Download image'}</button>
+              <button className="filter" onClick={() => void copyUrl(file)}>Copy URL</button>
               <button className="filter" disabled={file.scanState !== 'safe' || busyPath === file.path} onClick={() => void removeFile(file)}>{busyPath === file.path ? 'Deleting…' : 'Delete unused'}</button>
             </div>
           </div>
