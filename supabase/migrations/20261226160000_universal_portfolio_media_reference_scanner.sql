@@ -28,7 +28,7 @@ begin
       on tabs.table_schema = cols.table_schema and tabs.table_name = cols.table_name
     where cols.table_schema = 'public'
       and tabs.table_type = 'BASE TABLE'
-      and cols.data_type in ('text', 'character varying', 'character', 'json', 'jsonb')
+      and cols.data_type in ('text', 'character varying', 'character', 'json', 'jsonb', 'ARRAY')
       and not (cols.table_name = 'admin_users' and cols.column_name = 'user_id')
   loop
     execute format(
