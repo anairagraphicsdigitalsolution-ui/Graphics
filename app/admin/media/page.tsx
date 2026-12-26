@@ -144,6 +144,37 @@ export default function AdminMediaLibraryPage() {
     }
   }, []);
 
+  const replaceFile = useCallback(async (file: MediaFile, replacement: File) => {
+    if (!supabase) return;
+    if (!replacement.type.startsWith('image/')) {
+      setNotice('Please select a valid image file.');
+      return;
+    }
+    if (!confirm('Replace this image in Supabase Storage? The existing file path and URL will remain the same.\\n\\n' + file.path)) return;
+    setBusyPath(file.path);
+    setNotice('Replacing image: ' + file.name);
+    const { error } = await supabase.storage.from(BUCKET).upload(file.path, replacement, {
+      upsert: true,
+      contentType: replacement.type,
+      cacheControl: '3600',
+    });
+    if (error) {
+      setNotice('Replace failed: ' + error.message);
+    } else {
+      setFiles(current => current.map(item => item.path === file.path ? {
+        ...item,
+        size: replacement.size,
+        updatedAt: new Date().toISOString(),
+        url: item.url.split('?')[0] + '?v=' + Date.now(),
+        scanState: 'pending',
+        references: undefined,
+        scanError: undefined,
+      } : item));
+      setNotice('Image replaced successfully: ' + file.name + '. Existing CMS references are preserved. Run reference scan again before any deletion.');
+    }
+    setBusyPath('');
+  }, []);
+
   const copyUrl = useCallback(async (file: MediaFile) => {
     try {
       await navigator.clipboard.writeText(file.url);
@@ -185,13 +216,28 @@ export default function AdminMediaLibraryPage() {
             <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 12 }}>
               <button className="filter" disabled={busyPath === file.path} onClick={() => void downloadFile(file)}>{busyPath === file.path ? 'Working…' : 'Download image'}</button>
               <button className="filter" onClick={() => void copyUrl(file)}>Copy URL</button>
+              <label className="filter" style={{ cursor: busyPath === file.path ? 'not-allowed' : 'pointer', opacity: busyPath === file.path ? 0.6 : 1 }}>
+                Replace image
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={busyPath === file.path}
+                  aria-label={'Replace ' + file.name}
+                  style={{ display: 'none' }}
+                  onChange={event => {
+                    const selected = event.currentTarget.files?.[0];
+                    event.currentTarget.value = '';
+                    if (selected) void replaceFile(file, selected);
+                  }}
+                />
+              </label>
               <button className="filter" disabled={file.scanState !== 'safe' || busyPath === file.path} onClick={() => void removeFile(file)}>{busyPath === file.path ? 'Deleting…' : 'Delete unused'}</button>
             </div>
           </div>
         </article>)}
       </div>
       {!visible.length && <p style={{ padding: 30, textAlign: 'center', color: 'var(--muted)' }}>{loading ? 'Loading media…' : 'No files in this filter.'}</p>}
-      <p style={{ marginTop: 22, fontSize: 12, color: 'var(--muted)' }}>Safety rule: delete is enabled only after the database scanner succeeds and reports zero references across public-schema text, character and JSON columns. Existing CMS image upload controls remain the replace workflow; use Copy URL to reuse an existing file.</p>
+      <p style={{ marginTop: 22, fontSize: 12, color: 'var(--muted)' }}>Safety rule: delete is enabled only after the database scanner succeeds and reports zero references across public-schema text, character and JSON columns. Replace image uploads a new image over the same storage path, preserving existing CMS references. The file returns to Needs scan after replacement.</p>
     </div>
   </main>;
 }
