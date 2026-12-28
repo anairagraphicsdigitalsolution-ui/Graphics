@@ -20,7 +20,13 @@ export default async function PrintingSignagePage() {
   const gallery = (Array.isArray(data.gallery) ? data.gallery : []).filter((item: any) => item.enabled !== false && item.image);
   const whatsapp = String(data.whatsapp || defaults.whatsapp).replace(/\D/g, "");
   const enquiry = (title = "Printing & Signage") => {
-    const message = `Namaste! 👋 Mujhe *${title}* ke liye enquiry karni hai. Kripya price aur details share karein. Thank you!`;
+    const message = `Hello Anaira Team! 👋
+
+Mujhe aapki *${title}* service mein interest hai. 😊
+
+Please mujhe details aur best quotation share karein.
+
+Thank you! 🙏`;
     return `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
   };
 
