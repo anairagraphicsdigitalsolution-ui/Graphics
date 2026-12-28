@@ -35,23 +35,23 @@ export default async function PrintingSignagePage() {
         <div className="ps-hero-mark">{data.heroMark}</div>
       </section>
 
-      <section className="ps-intro section"><div className="container ps-intro-grid"><div><span className="ps-kicker">{data.introEyebrow}</span><h2>{data.introTitle}</h2></div><div><p>{data.intro}</p><div className="ps-proof">{(data.proofItems || defaults.proofItems).map((item: string, i: number) => <span key={item}>0{i+1}&nbsp; {item}</span>)}</div></div></div></section>
+      <section className="ps-intro section" hidden={data.showIntroSection === false}><div className="container ps-intro-grid"><div><span className="ps-kicker">{data.introEyebrow}</span><h2>{data.introTitle}</h2></div><div><p>{data.intro}</p><div className="ps-proof">{(data.proofItems || defaults.proofItems).map((item: string, i: number) => <span key={item}>0{i+1}&nbsp; {item}</span>)}</div></div></div></section>
 
-      <section className="ps-services section"><div className="container">
+      <section className="ps-services section" hidden={data.showPrintSection === false}><div className="container">
         <div className="ps-section-heading"><div><span className="ps-kicker">{data.printEyebrow}</span><h2>{data.printTitle}</h2></div><p>{data.printDescription}</p></div>
         <div className="ps-grid">{services.filter((s: any) => (s.section || "printing") === "printing").map((item: any, i: number) => <article className="ps-card" key={item.title}><div className="ps-card-image"><img src={item.image || defaults.heroImage} alt={item.title}/><span>{String(i+1).padStart(2,"0")}</span></div><div className="ps-card-body"><span className="ps-tag">{item.tag}</span><h3>{item.title}</h3><p>{item.description}</p><ul>{(item.items || []).map((line: string) => <li key={line}>{line}</li>)}</ul><a href={enquiry(item.title)} target="_blank" rel="noreferrer">Enquire about this service <b>↗</b></a></div></article>)}</div>
       </div></section>
 
-      <section className="ps-signage section"><div className="container">
+      <section className="ps-signage section" hidden={data.showSignageSection === false}><div className="container">
         <div className="ps-section-heading"><div><span className="ps-kicker">{data.signageEyebrow}</span><h2>{data.signageTitle}</h2></div><p>{data.signageDescription}</p></div>
         <div className="ps-signage-feature">{services.filter((s: any) => s.section === "signage").map((item: any) => <article key={item.title}><img src={item.image || defaults.heroImage} alt={item.title}/><div><span className="ps-tag">{item.tag}</span><h3>{item.title}</h3><p>{item.description}</p><ul>{(item.items || []).map((line: string) => <li key={line}>{line}</li>)}</ul><a href={enquiry(item.title)} target="_blank" rel="noreferrer">Request a signage enquiry ↗</a></div></article>)}</div>
       </div></section>
 
-      <section className="ps-process section"><div className="container"><div className="ps-section-heading"><div><span className="ps-kicker">{data.processEyebrow}</span><h2>{data.processTitle}</h2></div><p>{data.processDescription}</p></div><div className="ps-process-grid">{(data.process || defaults.process).map((step: string, i: number) => <article key={step}><span>0{i+1}</span><h3>{step}</h3></article>)}</div></div></section>
+      <section className="ps-process section" hidden={data.showProcessSection === false}><div className="container"><div className="ps-section-heading"><div><span className="ps-kicker">{data.processEyebrow}</span><h2>{data.processTitle}</h2></div><p>{data.processDescription}</p></div><div className="ps-process-grid">{(data.process || defaults.process).map((step: string, i: number) => <article key={step}><span>0{i+1}</span><h3>{step}</h3></article>)}</div></div></section>
 
       {data.showGallerySection !== false && gallery.length > 0 && <section className="ps-gallery section"><div className="container"><div className="ps-section-heading"><div><span className="ps-kicker">{data.galleryEyebrow}</span><h2>{data.galleryTitle}</h2></div><p>{data.galleryDescription}</p></div><div className="ps-gallery-grid">{gallery.map((item: any) => <figure key={item.id || item.image}><img src={item.image} alt={item.alt || item.title}/><figcaption><strong>{item.title}</strong>{item.caption && <span>{item.caption}</span>}</figcaption></figure>)}</div></div></section>}
 
-      <section className="ps-cta"><div className="container ps-cta-inner"><div><span className="ps-kicker">{data.ctaEyebrow}</span><h2>{data.ctaTitle}</h2><p>{data.ctaDescription}</p><small>{data.serviceArea}</small></div><div className="ps-cta-actions"><a href={enquiry()} target="_blank" rel="noreferrer">{data.ctaButton} ↗</a><a href={`tel:${String(data.call || defaults.call).replace(/[^+\d]/g, "")}`}>Call {data.call || defaults.call}</a><Link href="/contact">Other enquiries</Link></div></div></section>
+      <section className="ps-cta" hidden={data.showCtaSection === false}><div className="container ps-cta-inner"><div><span className="ps-kicker">{data.ctaEyebrow}</span><h2>{data.ctaTitle}</h2><p>{data.ctaDescription}</p><small>{data.serviceArea}</small></div><div className="ps-cta-actions"><a href={enquiry()} target="_blank" rel="noreferrer">{data.ctaButton} ↗</a><a href={`tel:${String(data.call || defaults.call).replace(/[^+\d]/g, "")}`}>Call {data.call || defaults.call}</a><Link href="/contact">Other enquiries</Link></div></div></section>
     </main>
   </SiteLayout>;
 }
