@@ -13,6 +13,8 @@ export const printingSignageDefaults = {
   title: "Make your brand impossible to miss.",
   description: "From print-ready artwork and promotional banners to shop boards and outdoor signage, Anaira helps businesses bring their visual identity into the real world.",
   heroImage: "/images/homepage/anaira-workspace.jpg",
+  heroMark: "PRINT · SIGN · DISPLAY",
+  proofItems: ["Purpose-led design", "Print-aware artwork", "Clear communication"],
   heroOverlayColor: "#071f15",
   heroOverlayOpacity: 82,
   introEyebrow: "ANAIRA PRINT & SIGN STUDIO",
@@ -50,5 +52,11 @@ export const printingSignageDefaults = {
   backgroundColor: "#f4f0e6",
   accentColor: "#c9a45c",
   textColor: "#173b2d",
-  pageEnabled: true
+  pageEnabled: true,
+  showIntroSection: true,
+  showPrintSection: true,
+  showSignageSection: true,
+  showProcessSection: true,
+  showGallerySection: true,
+  showCtaSection: true
 };
