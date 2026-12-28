@@ -90,7 +90,8 @@ export default function PrintingSignageAdmin() {
     {notice && <p className="notice">{notice}</p>}
     <form onSubmit={save}>
       <section className="ps-admin-section"><h2>1. Page & Hero</h2><div className="ps-admin-grid">
-        {field("Eyebrow","eyebrow")}{field("Main heading","title")}{field("Hero description","description",true)}
+        {field("Eyebrow","eyebrow")}{field("Main heading","title")}{field("Hero description","description",true)}{field("Hero bottom label","heroMark")}
+        <label className="ps-admin-field ps-admin-wide">Intro proof points (one per line)<textarea rows={3} value={(data.proofItems||[]).join("\n")} onChange={e=>update("proofItems",e.target.value.split("\n").map(x=>x.trim()).filter(Boolean))}/></label>
         {field("Hero image URL","heroImage")}
         <label className="ps-admin-field">Upload hero image<input type="file" accept="image/*" onChange={e => void setHeroImage(e.target.files?.[0])}/></label>
         <label className="ps-admin-field">Overlay colour<input type="color" value={data.heroOverlayColor} onChange={e => update("heroOverlayColor",e.target.value)}/></label>
@@ -131,6 +132,7 @@ export default function PrintingSignageAdmin() {
         <label className="ps-admin-field">Accent colour<input type="color" value={data.accentColor} onChange={e=>update("accentColor",e.target.value)}/></label>
         <label className="ps-admin-field">Text colour<input type="color" value={data.textColor} onChange={e=>update("textColor",e.target.value)}/></label>
         <label className="ps-admin-toggle"><input type="checkbox" checked={data.pageEnabled!==false} onChange={e=>update("pageEnabled",e.target.checked)}/> Publish page</label>
+        {(["showIntroSection","showPrintSection","showSignageSection","showProcessSection","showGallerySection","showCtaSection"] as const).map((key,i)=><label className="ps-admin-toggle" key={key}><input type="checkbox" checked={data[key]!==false} onChange={e=>update(key,e.target.checked)}/>{["Show introduction","Show printing services","Show signage services","Show process","Show gallery","Show contact CTA"][i]}</label>)}
       </div></section>
       <div className="ps-admin-save"><button className="btn" disabled={busy}>{busy ? "Working…" : "Save Printing & Signage Settings"}</button><Link className="filter" href="/printing-signage" target="_blank">Open live preview ↗</Link></div>
     </form>
