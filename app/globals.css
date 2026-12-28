@@ -10796,3 +10796,28 @@ input,select,textarea,button{max-width:100%}
 .ana-header-row:before{
  background:linear-gradient(125deg,rgba(255,255,255,.08),transparent 30%,transparent 70%,rgba(243,201,104,.08));
 }
+
+/* Anaira Hotels homepage and services promotion */
+.anaira-hotels-home{padding:clamp(64px,8vw,112px) 0;background:linear-gradient(135deg,#f3f0e7 0%,#e8e2d2 100%);color:#10271c;overflow:hidden}
+.anaira-hotels-home-inner{width:min(1280px,calc(100% - 64px));margin:auto;display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(35px,6vw,90px);align-items:center}
+.anaira-hotels-home-visual{min-height:490px;position:relative;overflow:hidden;border-radius:4px;background:linear-gradient(180deg,#071b14aa,#071b1466 42%,#071b14dd),url('https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=82') center/cover;box-shadow:0 30px 80px #10271c26}
+.anaira-hotels-home-chip{position:absolute;top:24px;left:24px;padding:10px 13px;border:1px solid #e0c47d88;color:#f2dfb0;font-size:9px;letter-spacing:.2em}
+.anaira-hotels-home-visual-caption{position:absolute;left:34px;right:30px;bottom:36px;color:#fff}
+.anaira-hotels-home-visual-caption small,.anaira-hotels-overline{display:block;color:#b18b45;font-size:10px;font-weight:800;letter-spacing:.2em;margin-bottom:17px}
+.anaira-hotels-home-visual-caption strong{font:600 clamp(30px,4vw,49px)/1.08 'Playfair Display',serif}
+.anaira-hotels-home-copy h2,.anaira-hotels-service-copy h2{font:600 clamp(38px,5vw,64px)/1.05 'Playfair Display',serif;letter-spacing:-.04em;margin:0 0 22px;color:#10271c}
+.anaira-hotels-home-copy h2 em{color:#987436;font-weight:500}
+.anaira-hotels-home-copy>p,.anaira-hotels-service-copy>p{font-size:14px;line-height:1.95;color:#59675d;max-width:590px}
+.anaira-hotels-home-points{display:flex;gap:12px 22px;flex-wrap:wrap;border-top:1px solid #173c2b26;border-bottom:1px solid #173c2b26;padding:19px 0;margin:27px 0;color:#536157;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.anaira-hotels-home-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:28px}
+.anaira-hotels-primary{display:inline-flex;align-items:center;justify-content:center;padding:16px 22px;background:#0b2b1e;color:#f4e8c9;border:1px solid #b99550;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;transition:.25s}
+.anaira-hotels-primary:hover{background:#b99550;color:#10271c;transform:translateY(-2px)}
+.anaira-hotels-secondary{color:#173b2b;font-size:11px;font-weight:800;border-bottom:1px solid #a98b52;padding:0 0 6px}
+.anaira-hotels-home-note{display:block;margin-top:23px;color:#7b867c;font-size:10px;letter-spacing:.06em}
+.anaira-hotels-service{padding:78px 0;background:#eae5d9;color:#14281d}
+.anaira-hotels-service-inner{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(35px,6vw,85px);align-items:center}
+.anaira-hotels-service-visual{min-height:380px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#071b1455,#071b14d9),url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1100&q=80') center/cover;color:white}
+.anaira-hotels-service-visual span{font-size:10px;letter-spacing:.2em;color:#e3c77f}
+.anaira-hotels-service-visual strong{font:600 clamp(30px,4vw,46px)/1.1 'Playfair Display',serif}
+.anaira-hotels-service-copy ul{padding-left:18px;color:#536157;font-size:13px;line-height:2.2}
+@media(max-width:760px){.anaira-hotels-home-inner,.anaira-hotels-service-inner{width:calc(100% - 36px);grid-template-columns:1fr;gap:34px}.anaira-hotels-home-visual{min-height:350px}.anaira-hotels-home{padding:58px 0}.anaira-hotels-service{padding:58px 0}.anaira-hotels-service-visual{min-height:290px}.anaira-hotels-home-points{gap:12px 16px}}
