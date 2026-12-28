@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import "./printing-signage-admin.css";
 import { supabase } from "@/lib/supabase";
 import { printingSignageDefaults as defaults } from "@/lib/printing-signage-content";
-
-type PageData = typeof defaults;
 
 export default function PrintingSignageAdmin() {
   const [authorized, setAuthorized] = useState(false);
@@ -104,6 +103,7 @@ export default function PrintingSignageAdmin() {
 
       <section className="ps-admin-section"><div className="ps-admin-section-title"><h2>4. Services & categories</h2><button type="button" className="filter" onClick={() => update("services",[...data.services,{title:"New service",tag:"SERVICE CATEGORY",description:"Describe this service.",items:[],image:defaults.heroImage,enabled:true}])}>+ Add service</button></div>
         {(data.services || []).map((item: any, i: number) => <article className="ps-admin-card" key={i}><div className="ps-admin-section-title"><h3>{String(i+1).padStart(2,"0")} · {item.title}</h3><div><label className="ps-admin-toggle"><input type="checkbox" checked={item.enabled !== false} onChange={e => { const a=[...data.services];a[i]={...a[i],enabled:e.target.checked};update("services",a); }}/> Show on page</label><button type="button" className="filter" onClick={() => update("services",data.services.filter((_:any,j:number)=>j!==i))}>Remove</button></div></div><div className="ps-admin-grid">
+          <label className="ps-admin-field">Section<select value={item.section || "printing"} onChange={e=>{const a=[...data.services];a[i]={...a[i],section:e.target.value};update("services",a);}}><option value="printing">Printing & promotional</option><option value="signage">Signage & outdoor</option></select></label>
           <label className="ps-admin-field">Service title<input value={item.title} onChange={e=>{const a=[...data.services];a[i]={...a[i],title:e.target.value};update("services",a);}}/></label>
           <label className="ps-admin-field">Tag / category<input value={item.tag} onChange={e=>{const a=[...data.services];a[i]={...a[i],tag:e.target.value};update("services",a);}}/></label>
           <label className="ps-admin-field ps-admin-wide">Description<textarea rows={2} value={item.description} onChange={e=>{const a=[...data.services];a[i]={...a[i],description:e.target.value};update("services",a);}}/></label>
