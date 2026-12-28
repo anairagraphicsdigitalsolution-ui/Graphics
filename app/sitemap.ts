@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     '',
     '/creative',
+    '/printing-signage',
     '/social-media',
     '/websites',
     '/software',
