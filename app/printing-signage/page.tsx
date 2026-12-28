@@ -20,27 +20,7 @@ export default async function PrintingSignagePage() {
   const gallery = (Array.isArray(data.gallery) ? data.gallery : []).filter((item: any) => item.enabled !== false && item.image);
   const whatsapp = String(data.whatsapp || defaults.whatsapp).replace(/\D/g, "");
   const enquiry = (title = "Printing & Signage") => {
-    const message = [
-      "Namaste Anaira Graphics & Digital Solution! 👋",
-      "",
-      `Mujhe aapki *${title}* service ke liye enquiry aur quotation chahiye.`,
-      "",
-      "Kripya mujhe ye details share karein:",
-      "• Available design / printing options",
-      "• Approx. price aur quotation",
-      "• Required size aur specifications",
-      "• Expected completion time",
-      "",
-      "*Meri requirement:*",
-      "• Quantity:",
-      "• Size:",
-      "• Location:",
-      "• Project details:",
-      "",
-      "Main reference photo, content ya sample design yahin WhatsApp par share kar sakta/sakti hoon.",
-      "",
-      "Thank you!\n— Enquiry via Anaira website"
-    ].join("\\n");
+    const message = `Namaste! 👋 Mujhe *${title}* ke liye enquiry karni hai. Kripya price aur details share karein. Thank you!`;
     return `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
   };
 
