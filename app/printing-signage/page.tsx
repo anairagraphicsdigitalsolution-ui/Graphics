@@ -23,6 +23,8 @@ export default async function PrintingSignagePage() {
 
   if (data.pageEnabled === false) return <SiteLayout><main className="ps-disabled"><h1>This service page is being updated.</h1><Link href="/services">Explore all services</Link></main></SiteLayout>;
 
+  const proofItems = (data.proofItems || defaults.proofItems).slice(0, 3);
+
   return <SiteLayout>
     <main className="ps-page" style={{ ["--ps-bg" as any]: data.backgroundColor, ["--ps-accent" as any]: data.accentColor, ["--ps-ink" as any]: data.textColor }}>
       <section className="ps-hero" style={{ backgroundImage: `linear-gradient(90deg, ${data.heroOverlayColor || defaults.heroOverlayColor}${Math.round(Number(data.heroOverlayOpacity ?? 82) * 2.55).toString(16).padStart(2,"0")} 0%, rgba(7,31,21,.48) 100%), url("${data.heroImage || defaults.heroImage}")` }}>
@@ -35,7 +37,9 @@ export default async function PrintingSignagePage() {
         <div className="ps-hero-mark">{data.heroMark}</div>
       </section>
 
-      <section className="ps-intro section" hidden={data.showIntroSection === false}><div className="container ps-intro-grid"><div><span className="ps-kicker">{data.introEyebrow}</span><h2>{data.introTitle}</h2></div><div><p>{data.intro}</p><div className="ps-proof">{(data.proofItems || defaults.proofItems).map((item: string, i: number) => <span key={item}>0{i+1}&nbsp; {item}</span>)}</div></div></div></section>
+      <section className="ps-trust" aria-label="Anaira print service highlights"><div className="container">{proofItems.map((item: string, i: number) => <div className="ps-trust-item" key={item}><b>0{i + 1}</b><span>{item}</span></div>)}</div></section>
+
+      <section className="ps-intro section" hidden={data.showIntroSection === false}><div className="container ps-intro-grid"><div><span className="ps-kicker">{data.introEyebrow}</span><h2>{data.introTitle}</h2></div><div><p>{data.intro}</p><div className="ps-proof">{proofItems.map((item: string) => <span key={item}>{item}</span>)}</div></div></div></section>
 
       <section className="ps-services section" hidden={data.showPrintSection === false}><div className="container">
         <div className="ps-section-heading"><div><span className="ps-kicker">{data.printEyebrow}</span><h2>{data.printTitle}</h2></div><p>{data.printDescription}</p></div>
