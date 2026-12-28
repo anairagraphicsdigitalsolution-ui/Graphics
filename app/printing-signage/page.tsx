@@ -7,7 +7,8 @@ import "./printing-signage.css";
 
 export const metadata: Metadata = {
   title: "Printing & Signage Solutions | Anaira Graphics & Digital Solution",
-  description: "Flex banners, hoardings, shop boards, outdoor signage, event backdrops, menus, brochures, catalogues and print-ready artwork by Anaira in Kullu, Himachal Pradesh."
+  description: "Flex banners, hoardings, shop boards, outdoor signage, event backdrops, menus, brochures, catalogues and print-ready artwork by Anaira in Kullu, Himachal Pradesh.",
+  alternates: { canonical: "https://graphics.anairapos.in/printing-signage" }
 };
 
 export const revalidate = 0;
