@@ -5,7 +5,7 @@ check('Platform credentials encrypted before storage',platform.includes('encrypt
 check('Platform API never returns secret values',platform.includes('configuredKeys')&&platform.includes('masked')&&!platform.includes('credentials:s'));
 check('Workspace BYOK remains organization scoped',tenant.includes("eq('organization_id',org)")&&tenant.includes("onConflict:'organization_id,provider'"));
 check('Separate platform and workspace tabs',ui.includes('Client Workspace APIs')&&ui.includes('Anaira Developer APIs'));
-check('Platform fallback disabled unless shared usage is explicitly enabled',resolver.includes("platformRow.settings?.allow_shared_usage === true"));
+check('Platform fallback requires explicit shared usage except platform-managed OAuth/app credentials',resolver.includes("asRecord(platformRow.settings).allow_shared_usage === true")&&resolver.includes("['meta_app','google_oauth_app','google_ads_developer'].includes(platformKey)"));
 check('OAuth app credentials are platform-managed while access tokens remain tenant-owned',resolver.includes("['meta_app','google_oauth_app','google_ads_developer']")&&resolver.includes('allowedPlatformKeys'));
 check('Google Ads customer integration catalog exists',tenant.includes("google_ads:{label:'Google Ads (Client Account)'"));
 check('Platform Google Ads developer token is separate',platform.includes("google_ads_developer:{label:'Google Ads Developer Token'"));
