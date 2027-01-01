@@ -10821,3 +10821,13 @@ input,select,textarea,button{max-width:100%}
 .anaira-hotels-service-visual strong{font:600 clamp(30px,4vw,46px)/1.1 'Playfair Display',serif}
 .anaira-hotels-service-copy ul{padding-left:18px;color:#536157;font-size:13px;line-height:2.2}
 @media(max-width:760px){.anaira-hotels-home-inner,.anaira-hotels-service-inner{width:calc(100% - 36px);grid-template-columns:1fr;gap:34px}.anaira-hotels-home-visual{min-height:350px}.anaira-hotels-home{padding:58px 0}.anaira-hotels-service{padding:58px 0}.anaira-hotels-service-visual{min-height:290px}.anaira-hotels-home-points{gap:12px 16px}}
+
+
+/* Responsive footer credit/contact row */
+.footer-credit{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);color:#c1cec4;font-size:12px;line-height:1.7}
+.footer-credit>span{min-width:0}
+.footer-credit>span a{color:#f0c66b;text-decoration:underline;text-underline-offset:3px}
+.footer-contact-links{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.footer-contact-links a{display:inline-flex;align-items:center;white-space:nowrap;color:#c1cec4;text-decoration:none}
+.footer-contact-links a:hover{color:#f0b93c}
+@media(max-width:600px){.footer-credit{align-items:flex-start;flex-direction:column;gap:10px}.footer-contact-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;width:100%}.footer-contact-links a{white-space:normal;overflow-wrap:anywhere;font-size:11px}}
