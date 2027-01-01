@@ -89,6 +89,36 @@ export default function StaffAdminPage(){
      <label>Contact button label<input value={ps.contactButton??'DISCUSS A PROJECT'} onChange={e=>setPageSetting('contactButton',e.target.value)}/></label>
      <label>Contact page URL<input value={ps.contactUrl??'/contact'} onChange={e=>setPageSetting('contactUrl',e.target.value)}/></label>
     </div>
+    <h3 style={{marginTop:22}}>Advanced content controls</h3><div className="admin-grid">
+     <label>Hero supporting description<textarea rows={3} value={ps.heroDescription??''} onChange={e=>setPageSetting('heroDescription',e.target.value)} placeholder="Short paragraph shown below the role"/></label>
+     <label>About body override<textarea rows={5} value={ps.aboutText??''} onChange={e=>setPageSetting('aboutText',e.target.value)} placeholder="Leave blank to use the staff biography"/></label>
+     <label>About image URL<input value={ps.aboutImage??''} onChange={e=>setPageSetting('aboutImage',e.target.value)}/></label>
+     <label>Upload About image<input type="file" accept="image/*" onChange={e=>uploadAsset(e.target.files?.[0],'aboutImage')}/></label>
+     <label>Contact description<textarea rows={3} value={ps.contactDescription??''} onChange={e=>setPageSetting('contactDescription',e.target.value)}/></label>
+     <label>Contact email<input value={ps.contactEmail??''} onChange={e=>setPageSetting('contactEmail',e.target.value)}/></label>
+     <label>Contact WhatsApp number<input value={ps.contactWhatsapp??''} onChange={e=>setPageSetting('contactWhatsapp',e.target.value)}/></label>
+     <label>Contact button URL<input value={ps.contactUrl??'/contact'} onChange={e=>setPageSetting('contactUrl',e.target.value)}/></label>
+     <label>Top announcement text<input value={ps.announcement??''} onChange={e=>setPageSetting('announcement',e.target.value)}/></label>
+     <label>Header top left text<input value={ps.headerTopLeft??'ANAIRA GRAPHICS & DIGITAL SOLUTION'} onChange={e=>setPageSetting('headerTopLeft',e.target.value)}/></label>
+     <label>Header top right text<input value={ps.headerTopRight??'ESTABLISHED 2013 · KULLU, INDIA'} onChange={e=>setPageSetting('headerTopRight',e.target.value)}/></label>
+     <label>Footer address<input value={ps.footerAddress??'Kullu, Himachal Pradesh, India'} onChange={e=>setPageSetting('footerAddress',e.target.value)}/></label>
+     <label>Footer website URL<input value={ps.footerWebsite??'https://graphics.anairapos.in/'} onChange={e=>setPageSetting('footerWebsite',e.target.value)}/></label>
+     <label>Footer Instagram URL<input value={ps.footerInstagram??''} onChange={e=>setPageSetting('footerInstagram',e.target.value)}/></label>
+     <label>Footer LinkedIn URL<input value={ps.footerLinkedin??''} onChange={e=>setPageSetting('footerLinkedin',e.target.value)}/></label>
+     <label>Page background<input type="color" value={ps.pageBackground??'#f1eee5'} onChange={e=>setPageSetting('pageBackground',e.target.value)}/></label>
+     <label>Body text colour<input type="color" value={ps.bodyText??'#10291d'} onChange={e=>setPageSetting('bodyText',e.target.value)}/></label>
+     <label>Section background<input type="color" value={ps.sectionBackground??'#f1eee5'} onChange={e=>setPageSetting('sectionBackground',e.target.value)}/></label>
+     <label>Button text<input value={ps.buttonText??''} onChange={e=>setPageSetting('buttonText',e.target.value)}/></label>
+     <label>SEO page title<input value={ps.seoTitle??''} onChange={e=>setPageSetting('seoTitle',e.target.value)}/></label>
+     <label>SEO description<textarea rows={2} value={ps.seoDescription??''} onChange={e=>setPageSetting('seoDescription',e.target.value)}/></label>
+    </div>
+    <h3 style={{marginTop:22}}>Custom section</h3><div className="admin-grid">
+     <label>Custom section heading<input value={ps.customHeading??''} onChange={e=>setPageSetting('customHeading',e.target.value)}/></label>
+     <label>Custom section eyebrow<input value={ps.customEyebrow??'MORE ABOUT ME'} onChange={e=>setPageSetting('customEyebrow',e.target.value)}/></label>
+     <label>Custom section content<textarea rows={5} value={ps.customContent??''} onChange={e=>setPageSetting('customContent',e.target.value)}/></label>
+     <label>Custom section image URL<input value={ps.customImage??''} onChange={e=>setPageSetting('customImage',e.target.value)}/></label>
+     <label>Upload custom section image<input type="file" accept="image/*" onChange={e=>uploadAsset(e.target.files?.[0],'customImage')}/></label>
+    </div>
     <div style={{display:'flex',gap:16,flexWrap:'wrap',marginTop:18}}>{[['showAbout','Show About'],['showSkills','Show Skills'],['showProjects','Show Projects'],['showContact','Show Contact CTA'],['showHeader','Show Header'],['showFooter','Show Footer']].map(([key,label])=><label key={key} style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={ps[key]!==false} onChange={e=>setPageSetting(key,e.target.checked)}/>{label}</label>)}</div>
    </section>
    <div style={{marginTop:20}}><h3>Assign company projects ({selectedCount} selected)</h3><p style={{fontSize:13,color:'#68756c'}}>Only selected projects appear in this staff member&apos;s public portfolio. The original company project remains unchanged.</p>
