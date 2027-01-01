@@ -26,7 +26,7 @@ const checks = [
  ['retention eligibility reads channel-specific consent', /channel_consents\?\.email\?\.granted/.test(retention) && /channel_consents\?\.whatsapp\?\.granted/.test(retention)],
  ['manual WhatsApp and approved-template endpoints require WhatsApp consent', directWhatsApp.includes('channel_consents?.whatsapp?.granted!==true') && directTemplate.includes('channel_consents?.whatsapp?.granted!==true')],
  ['Twilio voice call initiation requires voice-specific consent', voice.includes('channel_consents?.voice?.granted!==true')],
- ['human inbox email and WhatsApp replies require channel-specific consent', inbox.includes('channel_consents?.email?.granted!==true') && inbox.includes('channel_consents?.whatsapp?.granted===true')],
+ ['human inbox email and WhatsApp replies require channel-specific consent', inbox.includes('channel_consents?.email?.granted!==true') && /channelConsents\s*&&\s*isRecord\(channelConsents\.whatsapp\)/.test(inbox) && /whatsappConsent\?\.granted===true/.test(inbox)],
  ['CRM exposes evidence-source controls to record and revoke channel consent', /Consent evidence source/.test(crm) && /updateChannelConsent/.test(crm)],
  ['release version and verifier are registered', /^6\.(?:93\.9|(?:95|96|97|98|99|100|101|102|103|104|105|106|107|108|109|110|111|112|113|114|115|116|117|118|119|120|121|122|123|124)\.\d+)$/.test(pkg.version) && pkg.scripts['verify:all'].includes('verify:growth-channel-consent-v6939')]
 ];
