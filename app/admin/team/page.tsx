@@ -8,10 +8,10 @@ type Project = { id:string; title:string; department:string; summary:string; ima
 type Staff = {
   id?:string; slug:string; full_name:string; designation:string; short_bio:string;
   biography:string; avatar_url:string; cover_url:string; skills:string[]; experience:string;
-  location:string; email:string; phone:string; website_url:string; linkedin_url:string;
+  location:string; website_url:string; linkedin_url:string;
   instagram_url:string; project_ids:string[]; published:boolean; sort_order:number;
 };
-const empty:Staff={slug:'',full_name:'',designation:'',short_bio:'',biography:'',avatar_url:'',cover_url:'',skills:[],experience:'',location:'Kullu, Himachal Pradesh, India',email:'',phone:'',website_url:'',linkedin_url:'',instagram_url:'',project_ids:[],published:false,sort_order:0};
+const empty:Staff={slug:'',full_name:'',designation:'',short_bio:'',biography:'',avatar_url:'',cover_url:'',skills:[],experience:'',location:'Kullu, Himachal Pradesh, India',website_url:'',linkedin_url:'',instagram_url:'',project_ids:[],published:false,sort_order:0};
 const slugify=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 export default function StaffAdminPage(){
@@ -44,8 +44,6 @@ export default function StaffAdminPage(){
     <label>Upload profile image<input type="file" accept="image/*" onChange={e=>upload(e.target.files?.[0])}/></label>
     <label>Cover image URL<input value={editing.cover_url} onChange={e=>setEditing({...editing,cover_url:e.target.value})}/></label>
     <label>Location<input value={editing.location} onChange={e=>setEditing({...editing,location:e.target.value})}/></label>
-    <label>Email<input type="email" value={editing.email} onChange={e=>setEditing({...editing,email:e.target.value})}/></label>
-    <label>Phone<input value={editing.phone} onChange={e=>setEditing({...editing,phone:e.target.value})}/></label>
     <label>Personal website<input value={editing.website_url} onChange={e=>setEditing({...editing,website_url:e.target.value})}/></label>
     <label>LinkedIn URL<input value={editing.linkedin_url} onChange={e=>setEditing({...editing,linkedin_url:e.target.value})}/></label>
     <label>Instagram URL<input value={editing.instagram_url} onChange={e=>setEditing({...editing,instagram_url:e.target.value})}/></label>
