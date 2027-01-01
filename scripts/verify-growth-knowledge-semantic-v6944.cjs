@@ -17,7 +17,7 @@ const checks = [
   ['document embedding state persisted', docs.includes("embedding_status: embeddingStatus")],
   ['search endpoint uses shared semantic retrieval', search.includes('retrieveKnowledgeChunks(ctx.db, organizationId, safeQuery, 8)')],
   ['grounded answer endpoint uses shared semantic retrieval', answer.includes('retrieveKnowledgeChunks(ctx.db, organizationId, safeQuery, 8)')],
-  ['retrieval mode disclosed to clients', answer.includes('(retrieval as any).mode') && search.includes('(retrieval as any).mode')],
+  ['retrieval mode disclosed to clients', answer.includes('retrieval: retrieval.mode') && search.includes('retrieval: (retrieval as any).mode')],
   ['pgvector extension and vector column declared', migration.includes('create extension if not exists vector') && migration.includes('extensions.vector(1536)')],
   ['tenant scoped vector RPC and similarity threshold', migration.includes('p_organization_id uuid') && migration.includes('p_min_similarity') && migration.includes('c.organization_id = p_organization_id')],
   ['vector RPC restricted to service role', migration.includes('revoke all on function public.match_growth_knowledge_chunks') && migration.includes('to service_role')],
