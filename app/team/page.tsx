@@ -9,7 +9,7 @@ export default async function TeamPage(){
  if(supabase){const {data}=await supabase.from('staff_profiles').select('id,slug,full_name,designation,short_bio,avatar_url,skills,experience').eq('published',true).order('sort_order').order('full_name');staff=(data||[]) as StaffProfile[];}
  return <SiteLayout>
   <main className="ana-team-directory">
-   <style jsx>{`
+   <style>{`
     .ana-team-directory{background:linear-gradient(135deg,#f6f2e8,#e8e0cf);color:#10291d;overflow:hidden}
     .ana-team-intro{position:relative;padding:clamp(65px,9vw,115px) 0;background:radial-gradient(ellipse at 75% 20%,#d5b15a2c,transparent 32%),linear-gradient(125deg,#041b12,#0b3926 55%,#03170f);color:#fff}
     .ana-team-intro:after{content:"";position:absolute;right:-130px;top:-200px;width:620px;height:620px;border:1px solid #e1bd6d55;border-radius:50%;transform:rotateX(68deg) rotateZ(-24deg);box-shadow:0 0 0 35px #e1bd6d0a,0 0 0 80px #e1bd6d08;pointer-events:none}
