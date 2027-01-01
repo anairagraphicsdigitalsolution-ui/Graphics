@@ -37,7 +37,7 @@ export default async function StaffPortfolioPage({params}:{params:Promise<{slug:
   const skills=person.skills||[];
   return <SiteLayout>
     <main className="ana-staff-profile">
-      <style jsx>{`
+      <style>{`
        .ana-staff-profile{--gold:#e4c477;--ink:#071c13;overflow:hidden;background:#f1eee5;color:#10291d}
        .staff-stage{position:relative;isolation:isolate;min-height:660px;padding:clamp(65px,9vw,118px) 0 90px;background:radial-gradient(ellipse at 73% 42%,rgba(205,166,78,.24),transparent 30%),radial-gradient(ellipse at 18% 80%,rgba(30,105,69,.35),transparent 38%),linear-gradient(125deg,#03180f,#0a3825 54%,#03170f);color:#fff}
        .staff-stage:before{content:"";position:absolute;z-index:-1;inset:22px;border:1px solid rgba(226,193,119,.22);pointer-events:none}
