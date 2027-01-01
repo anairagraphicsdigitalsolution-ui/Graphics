@@ -1,68 +1,91 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { SiteLayout } from '@/components/site-shell';
 import { supabase } from '@/lib/supabase';
 
 export const revalidate = 0;
 
 type Profile = {
-  id: string; slug: string; full_name: string; designation: string;
-  short_bio: string; biography: string; avatar_url: string; cover_url: string;
-  skills: string[]; experience: string; location: string; email: string;
-  phone: string; website_url: string; linkedin_url: string; instagram_url: string;
-  project_ids: string[];
+  id:string; slug:string; full_name:string; designation:string; short_bio:string;
+  biography:string; avatar_url:string; cover_url:string; skills:string[]; experience:string;
+  location:string; website_url:string; linkedin_url:string; instagram_url:string; project_ids:string[];
 };
+const cleanSlug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
 
-export default async function StaffPortfolioPage({ params }: { params: Promise<{slug:string}> }) {
-  const { slug } = await params;
-  if (!supabase) notFound();
-  const { data: profile } = await supabase.from('staff_profiles').select('*')
-    .eq('slug', slug).eq('published', true).maybeSingle();
-  if (!profile) notFound();
-  const person = profile as Profile;
-  let projects: any[] = [];
-  if (person.project_ids?.length) {
-    const { data } = await supabase.from('projects').select('id,title,category,department,summary,image_url,live_url,sort_order')
-      .in('id', person.project_ids).order('sort_order');
-    projects = data || [];
-    const order = new Map(person.project_ids.map((id,index)=>[id,index]));
-    projects.sort((a,b)=>(order.get(a.id) ?? 999)-(order.get(b.id) ?? 999));
+export default async function StaffPortfolioPage({params}:{params:Promise<{slug:string}>}) {
+  const {slug}=await params;
+  if(!supabase) notFound();
+  let profile:Profile|null=null;
+  const exact=await supabase.from('staff_profiles').select('*').eq('slug',slug).eq('published',true).maybeSingle();
+  if(exact.data) profile=exact.data as Profile;
+  // Accept older/shared links that omit hyphens, then send visitors to the canonical URL.
+  if(!profile){
+    const {data}=await supabase.from('staff_profiles').select('*').eq('published',true);
+    profile=((data||[]) as Profile[]).find(item=>cleanSlug(item.slug)===cleanSlug(slug))||null;
+    if(profile && profile.slug!==slug) redirect('/team/'+profile.slug);
   }
-  const initials = person.full_name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
-
+  if(!profile) notFound();
+  const person=profile;
+  let projects:any[]=[];
+  if(person.project_ids?.length){
+    const {data}=await supabase.from('projects').select('id,title,category,department,summary,image_url,live_url,sort_order').in('id',person.project_ids).order('sort_order');
+    projects=data||[];
+    const order=new Map(person.project_ids.map((id,index)=>[id,index]));
+    projects.sort((a,b)=>(order.get(a.id)??999)-(order.get(b.id)??999));
+  }
+  const initials=person.full_name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const skills=person.skills||[];
   return <SiteLayout>
-    <section style={{background:person.cover_url ? `linear-gradient(90deg,#06150fef,#06150f99),url("${person.cover_url}") center/cover` : 'radial-gradient(circle at 75% 10%,#21442f,#07150f 55%)',padding:'clamp(64px,9vw,120px) 0',color:'#fff'}}>
-      <div className="container" style={{display:'grid',gridTemplateColumns:'minmax(190px,280px) 1fr',gap:36,alignItems:'center'}}>
-        <div style={{width:'100%',aspectRatio:'1',borderRadius:18,overflow:'hidden',border:'1px solid #d6b36a66',background:'#173426',display:'grid',placeItems:'center'}}>
-          {person.avatar_url ? <img src={person.avatar_url} alt={person.full_name} style={{width:'100%',height:'100%',objectFit:'cover'}}/> : <span style={{fontSize:72,fontWeight:800,color:'#d6b36a'}}>{initials}</span>}
-        </div>
-        <div><Link href="/team" style={{color:'#e4c77e',textDecoration:'none'}}>← OUR TEAM</Link>
-          <p style={{color:'#d6b36a',letterSpacing:'.16em',fontSize:12,fontWeight:700,marginTop:22}}>ANAIRA CREATIVE PROFILE</p>
-          <h1 style={{fontSize:'clamp(38px,6vw,68px)',lineHeight:1.04,margin:'10px 0'}}>{person.full_name}</h1>
-          <h2 style={{fontSize:20,fontWeight:500,color:'#e7d6ad'}}>{person.designation}</h2>
-          <p style={{maxWidth:700,color:'#e2e8e3',lineHeight:1.8}}>{person.short_bio}</p>
-          {person.experience ? <p style={{color:'#d6b36a',fontSize:13}}>EXPERIENCE · {person.experience}</p> : null}
-        </div>
-      </div>
-    </section>
-    <section className="section"><div className="container">
-      {person.biography ? <div style={{maxWidth:850,marginBottom:48}}><div className="eyebrow">ABOUT THE CREATOR</div><h2>Craft, curiosity and attention to detail.</h2><p style={{lineHeight:1.9,color:'var(--muted)',whiteSpace:'pre-wrap'}}>{person.biography}</p></div> : null}
-      {person.skills?.length ? <div style={{marginBottom:52}}><div className="eyebrow">EXPERTISE</div><h2>Skills & capabilities</h2><div className="filters">{person.skills.map(skill=><span className="filter active" key={skill}>{skill}</span>)}</div></div> : null}
-      <div className="eyebrow">SELECTED CONTRIBUTIONS</div><h2>Projects and creative work</h2>
-      {projects.length ? <div className="grid" style={{marginTop:24}}>{projects.map(project=><article className="card" key={project.id}>
-        <div className="card-img">{project.image_url ? <img src={project.image_url} alt={project.title} loading="lazy"/> : <span>{project.title.slice(0,2).toUpperCase()}</span>}</div>
-        <div className="card-body"><span className="pill">{project.department || project.category}</span><h3>{project.title}</h3><p>{project.summary}</p><Link className="card-link" href={`/projects/${project.id}`}>VIEW CASE STUDY ↗</Link></div>
-      </article>)}</div> : <p style={{color:'var(--muted)'}}>Selected projects will be added soon.</p>}
-      <div style={{marginTop:56,padding:28,borderRadius:14,background:'#0b2117',color:'#fff'}}>
-        <h2 style={{color:'#e4c77e'}}>Connect with {person.full_name.split(' ')[0]}</h2>
-        <p style={{color:'#d8e0da'}}>Interested in a project or collaboration? Contact Anaira and mention this team member.</p>
-        <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:18}}>
-          <Link className="btn" href="/contact">Discuss a Project ↗</Link>
-          {person.linkedin_url ? <a className="btn" href={person.linkedin_url} target="_blank" rel="noreferrer">LinkedIn ↗</a> : null}
-          {person.instagram_url ? <a className="btn" href={person.instagram_url} target="_blank" rel="noreferrer">Instagram ↗</a> : null}
-          {person.website_url ? <a className="btn" href={person.website_url} target="_blank" rel="noreferrer">Personal Website ↗</a> : null}
-        </div>
-      </div>
-    </div></section>
+    <main className="ana-staff-profile">
+      <style jsx>{`
+       .ana-staff-profile{--gold:#e4c477;--ink:#071c13;overflow:hidden;background:#f1eee5;color:#10291d}
+       .staff-stage{position:relative;isolation:isolate;min-height:660px;padding:clamp(65px,9vw,118px) 0 90px;background:radial-gradient(ellipse at 73% 42%,rgba(205,166,78,.24),transparent 30%),radial-gradient(ellipse at 18% 80%,rgba(30,105,69,.35),transparent 38%),linear-gradient(125deg,#03180f,#0a3825 54%,#03170f);color:#fff}
+       .staff-stage:before{content:"";position:absolute;z-index:-1;inset:22px;border:1px solid rgba(226,193,119,.22);pointer-events:none}
+       .staff-stage:after{content:"";position:absolute;z-index:-1;width:660px;height:660px;right:-120px;top:0;border:1px solid rgba(222,186,101,.19);border-radius:50%;transform:rotateX(68deg) rotateZ(-22deg);box-shadow:0 0 0 34px rgba(222,186,101,.035),0 0 0 78px rgba(222,186,101,.025),inset 0 0 55px #d6ad4b12}
+       .staff-layout{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.22fr);gap:clamp(38px,7vw,100px);align-items:center;position:relative}
+       .staff-portrait-wrap{position:relative;max-width:420px;margin:auto;perspective:1200px}
+       .staff-portrait{position:relative;aspect-ratio:4/5;padding:10px;border:1px solid #d9b967;border-radius:18px;background:linear-gradient(145deg,#f7e6ae,#99732d 48%,#f7e6ae);box-shadow:0 5px 0 #75541f,0 30px 65px #0008;transform:rotateY(7deg) rotateX(2deg);transform-style:preserve-3d}
+       .staff-portrait-inner{height:100%;overflow:hidden;border-radius:11px;background:linear-gradient(145deg,#174b34,#061b12);display:grid;place-items:center}
+       .staff-portrait-inner img{width:100%;height:100%;object-fit:cover}
+       .staff-initials{font:700 clamp(75px,12vw,130px)/1 Georgia,serif;color:#e8c979;text-shadow:0 8px 24px #0008}
+       .staff-portrait-tag{position:absolute;right:-24px;bottom:34px;padding:15px 20px;border:1px solid #f1d58c;border-radius:8px;background:linear-gradient(145deg,#f8e8b8,#bd913a);color:#14291d;box-shadow:0 5px 0 #77551e,0 15px 25px #0005;transform:translateZ(55px) rotate(-3deg);font-size:10px;font-weight:900;letter-spacing:.13em}
+       .staff-kicker{color:#e6c77b;font-size:10px;font-weight:850;letter-spacing:.24em;text-transform:uppercase}
+       .staff-title{font:600 clamp(43px,6vw,78px)/.99 Georgia,serif;letter-spacing:-.055em;margin:20px 0 14px;color:#fff9e9;text-shadow:0 8px 25px #0005}
+       .staff-role{font-size:clamp(17px,2vw,22px);color:#e8d6a9;font-weight:600}
+       .staff-bio{max-width:650px;color:#d5e1d8;line-height:1.9;font-size:15px;margin-top:23px}
+       .staff-meta{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;color:#e4d5ad;font-size:12px}
+       .staff-meta span{padding:9px 12px;border:1px solid #d9b96755;background:#ffffff09;border-radius:5px;backdrop-filter:blur(8px)}
+       .staff-section{padding:clamp(60px,8vw,100px) 0}
+       .staff-panel{padding:clamp(25px,4vw,48px);border:1px solid #d9c28d;border-radius:14px;background:linear-gradient(145deg,#fffdf7,#e9e1d0);box-shadow:0 5px 0 #c0a66c,0 22px 48px #173a2718,inset 0 1px #fff}
+       .staff-heading{font:600 clamp(31px,4vw,48px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:10px 0 18px;color:#10291d}
+       .staff-skill{display:inline-flex;padding:12px 16px;border:1px solid #c8ad70;border-radius:8px;background:linear-gradient(145deg,#fffdf7,#e9dfc9);box-shadow:0 3px 0 #b49a60,0 8px 15px #173a2712;color:#234330;font-size:12px;font-weight:750}
+       .staff-project{overflow:hidden;border:1px solid #d8c28e;border-radius:12px;background:linear-gradient(145deg,#fffdf8,#eae2d2);box-shadow:0 4px 0 #b99d60,0 16px 30px #10291d17;transition:transform .25s,box-shadow .25s}
+       .staff-project:hover{transform:translateY(-7px) rotateX(1deg);box-shadow:0 7px 0 #b99d60,0 24px 38px #10291d25}
+       .staff-project-visual{height:230px;background:linear-gradient(145deg,#103d29,#061b12);display:grid;place-items:center;overflow:hidden}
+       .staff-project-visual img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+       .staff-project:hover img{transform:scale(1.045)}
+       .staff-project-body{padding:23px}
+       .staff-cta{margin-top:65px;padding:clamp(28px,5vw,55px);border:1px solid #d8b867;border-radius:14px;background:radial-gradient(circle at 85% 0,#1e6242,#0a2c1d 50%,#041a11);color:#fff;box-shadow:0 5px 0 #8b692d,0 25px 45px #10291d26}
+       .staff-cta h2{font:600 clamp(30px,4vw,44px)/1.1 Georgia,serif;color:#f0d58e}
+       .staff-button{display:inline-flex;align-items:center;justify-content:center;padding:14px 20px;border:1px solid #f1d58c;border-radius:7px;background:linear-gradient(145deg,#f8e8b8,#c99d48);color:#14291d;text-decoration:none;font-size:11px;font-weight:900;letter-spacing:.1em;box-shadow:0 4px 0 #806027,0 10px 20px #0003;transition:transform .2s}
+       .staff-button:hover{transform:translateY(-3px)}
+       @media(max-width:760px){.staff-stage{min-height:0;padding:65px 0}.staff-layout{grid-template-columns:1fr;gap:42px}.staff-portrait-wrap{width:min(78%,330px)}.staff-portrait{transform:none}.staff-stage:after{right:-360px}.staff-title{font-size:clamp(42px,12vw,64px)}.staff-portrait-tag{right:-15px}.staff-project-visual{height:190px}}
+       @media(prefers-reduced-motion:reduce){.staff-project,.staff-project img,.staff-button{transition:none}}
+      `}</style>
+      <section className="staff-stage" style={person.cover_url?{backgroundImage:`linear-gradient(110deg,rgba(3,24,15,.97),rgba(5,35,23,.82)),url("${person.cover_url}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined}>
+       <div className="container staff-layout">
+        <div className="staff-portrait-wrap"><div className="staff-portrait"><div className="staff-portrait-inner">{person.avatar_url?<img src={person.avatar_url} alt={person.full_name}/>:<span className="staff-initials">{initials}</span>}</div></div><div className="staff-portrait-tag">ANAIRA · CREATIVE PEOPLE</div></div>
+        <div><Link href="/team" style={{color:'#e6c77b',textDecoration:'none',fontSize:11,letterSpacing:'.15em'}}>← MEET OUR TEAM</Link><p className="staff-kicker" style={{marginTop:30}}>THE PERSON BEHIND THE CRAFT</p><h1 className="staff-title">{person.full_name}</h1><div className="staff-role">{person.designation||'Anaira Team Member'}</div><p className="staff-bio">{person.short_bio||'Creating thoughtful work and meaningful digital experiences with the Anaira team.'}</p><div className="staff-meta">{person.experience?<span>✦ {person.experience} experience</span>:null}{person.location?<span>⌖ {person.location}</span>:null}<span>ANAIRA GRAPHICS & DIGITAL SOLUTION</span></div></div>
+       </div>
+      </section>
+      <section className="staff-section"><div className="container">
+       {person.biography?<div className="staff-panel" style={{maxWidth:930,marginBottom:55}}><p className="staff-kicker" style={{color:'#98712c'}}>PROFILE · STORY</p><h2 className="staff-heading">A little about my work.</h2><p style={{whiteSpace:'pre-wrap',lineHeight:2,color:'#526257',margin:0}}>{person.biography}</p></div>:null}
+       {skills.length?<div style={{marginBottom:60}}><p className="staff-kicker" style={{color:'#98712c'}}>WHAT I DO</p><h2 className="staff-heading">Skills & capabilities</h2><div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:25}}>{skills.map(skill=><span className="staff-skill" key={skill}>{skill}</span>)}</div></div>:null}
+       <div><p className="staff-kicker" style={{color:'#98712c'}}>SELECTED CONTRIBUTIONS</p><h2 className="staff-heading">Work that speaks.</h2><p style={{color:'#68776c',lineHeight:1.8}}>A selection of projects and experiences contributed to at Anaira.</p>
+        {projects.length?<div className="grid" style={{marginTop:28,gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,270px),1fr))'}}>{projects.map(project=><article className="staff-project" key={project.id}><div className="staff-project-visual">{project.image_url?<img src={project.image_url} alt={project.title} loading="lazy"/>:<span style={{font:'700 44px Georgia,serif',color:'#e4c477'}}>{project.title.slice(0,2).toUpperCase()}</span>}</div><div className="staff-project-body"><span className="pill">{project.department||project.category||'PROJECT'}</span><h3 style={{font:'600 24px Georgia,serif',margin:'14px 0 8px'}}>{project.title}</h3><p style={{color:'#657368',lineHeight:1.7,fontSize:13}}>{project.summary}</p><Link className="card-link" href={`/projects/${project.id}`}>VIEW CASE STUDY ↗</Link></div></article>)}</div>:<div className="staff-panel" style={{marginTop:25}}><p style={{margin:0,color:'#68776c'}}>Selected work is being curated for this profile. Please check back soon.</p></div>}
+       </div>
+       <section className="staff-cta"><p className="staff-kicker">LET’S CREATE SOMETHING MEANINGFUL</p><h2>Have a project in mind?</h2><p style={{color:'#d4e0d7',lineHeight:1.8,maxWidth:620}}>Connect with Anaira to discuss your next creative, branding or digital project.</p><div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:24}}><Link className="staff-button" href="/contact">DISCUSS A PROJECT ↗</Link>{person.linkedin_url?<a className="staff-button" href={person.linkedin_url} target="_blank" rel="noreferrer">LINKEDIN ↗</a>:null}{person.instagram_url?<a className="staff-button" href={person.instagram_url} target="_blank" rel="noreferrer">INSTAGRAM ↗</a>:null}{person.website_url?<a className="staff-button" href={person.website_url} target="_blank" rel="noreferrer">PERSONAL WEBSITE ↗</a>:null}</div></section>
+      </div></section>
+    </main>
   </SiteLayout>;
 }
