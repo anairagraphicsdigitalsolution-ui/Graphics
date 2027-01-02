@@ -9,7 +9,7 @@ const ui=fs.readFileSync('components/growth-content-studio.tsx','utf8');
 const dashboard=fs.readFileSync('components/growth-dashboard.tsx','utf8');
 const migration=fs.readFileSync('supabase/migrations/20261115144751_growth_ai_content_studio_v6950.sql','utf8');
 // Normalize formatting before source-contract checks so harmless whitespace changes do not fail CI.
-const normalizedTemplates=templates.replace(/\\s+/g,'');
+const normalizedTemplates=templates.replace(/\s+/g,'');
 const checks=[
  ['AI generation authenticates bearer session',content.includes('auth.getUser(token)')],
  ['AI generation enforces tenant membership and platform-admin authorization',content.includes("['owner','manager','editor']")&&content.includes("from('admin_users')")],
