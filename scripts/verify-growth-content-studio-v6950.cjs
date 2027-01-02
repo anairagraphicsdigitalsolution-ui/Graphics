@@ -8,6 +8,8 @@ const worker=fs.readFileSync('app/api/growth/worker/route.ts','utf8');
 const ui=fs.readFileSync('components/growth-content-studio.tsx','utf8');
 const dashboard=fs.readFileSync('components/growth-dashboard.tsx','utf8');
 const migration=fs.readFileSync('supabase/migrations/20261115144751_growth_ai_content_studio_v6950.sql','utf8');
+// Normalize formatting before source-contract checks so harmless whitespace changes do not fail CI.
+const normalizedTemplates=templates.replace(/\\s+/g,'');
 const checks=[
  ['AI generation authenticates bearer session',content.includes('auth.getUser(token)')],
  ['AI generation enforces tenant membership and platform-admin authorization',content.includes("['owner','manager','editor']")&&content.includes("from('admin_users')")],
@@ -16,7 +18,7 @@ const checks=[
  ['Structured AI JSON output includes CTA, hashtags, keywords and scripts',content.includes("response_format:{type:'json_object'}")&&content.includes('call_to_action')&&content.includes('hashtags')&&content.includes('script')],
  ['Content formats include social, ads, blogs, SEO, product and festival',content.includes("'ad_copy','blog','seo','product','festival'")],
  ['Generated content saved as draft with brand snapshot and usage metering',content.includes("status:'draft'")&&content.includes('brand_guidelines_snapshot:brand')&&content.includes("operation:'content_generation'")],
- ['Templates are tenant-scoped and manager-controlled',templates.includes("eq('organization_id',orgId)")&&templates.includes("['owner','manager']")],
+ ['Templates are tenant-scoped and manager-controlled',normalizedTemplates.includes("eq('organization_id',orgId)")&&normalizedTemplates.includes("['owner','manager']")],
  ['Calendar access is tenant-scoped and date range is bounded',calendar.includes("eq('organization_id',orgId)")&&calendar.includes('180*86400000')],
  ['Scheduling requires approval, future date and exact connected account',action.includes("schedule:'approved'")&&action.includes('Date.parse(at)<=Date.now()')&&action.includes("eq('connection_status','connected')")],
  ['Unsupported platform/content combinations are blocked before queueing',action.includes('SOCIAL_FORMATS')&&action.includes('not yet supported')],
